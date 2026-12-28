@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/github/v/release/sfersky/SquadPort?label=Version&color=green" alt="Version">
-  <img src="https://img.shields.io/github/downloads/sfersky/SquadPort/total?label=Downloads&color=blue" alt="Downloads">
+  <img src="https://img.shields.io/github/downloads/sfersky/SquadPort/SquadPort-Setup-0.1.0.2-x64.exe?displayAssetName=false&label=Downloads&color=blue" alt="Downloads">
   <img src="https://img.shields.io/badge/Platform-Windows-0078D4" alt="Windows">
 </p>
 
