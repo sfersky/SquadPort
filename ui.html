@@ -1,0 +1,644 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+<title>SquadPort</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--lime:#b9f66b;--base:#101318;--panel:#181c22;--line:#2a3038;--muted:#a3acb9;--fade:#8d97a6;--text:#f4f6f9}
+body{margin:0;color:var(--text);background:var(--base);font:14px/1.45 'Segoe UI',Arial,sans-serif;user-select:none;display:flex;height:100vh;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none;text-align:left;transition:background .15s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0;border-radius:10px;font-weight:600;white-space:nowrap}button:hover{background:#ffffff0b}button:focus-visible,input:focus,textarea:focus{outline:2px solid var(--lime);outline-offset:2px}button:disabled{opacity:.42;pointer-events:none}
+svg.i{width:18px;height:18px;flex-shrink:0;stroke-width:1.75;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}p,.muted{color:var(--muted)}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;line-height:1.16;font-weight:680;overflow-wrap:anywhere}h2{font-size:19px;letter-spacing:-.4px;font-weight:620}h3{font-size:15px;font-weight:600}small{font-size:12px;color:var(--fade)}.grow{flex:1;min-width:0}.flex{display:flex;align-items:center;gap:12px}.clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+aside{display:flex;flex-direction:column;flex:0 0 clamp(205px,23vw,245px);min-width:0;padding:0 16px 14px;background:#14181e;border-right:1px solid var(--line)}
+.brand{height:83px;padding:0 10px;display:flex;align-items:center;gap:11px;letter-spacing:-1px;font-weight:700;font-size:23px}
+.brand svg{height:35px;width:35px}
+.nav{width:100%;padding:12px 13px;color:var(--muted);justify-content:flex-start;gap:12px;font-weight:550;min-height:44px}
+.nav.active{color:var(--lime);background:#b9f66b11}
+.nav .i{width:19px;height:19px}
+.label{font-size:11px;letter-spacing:1.45px;text-transform:uppercase;font-weight:650;color:var(--fade)}
+.roomshead{margin:22px 4px 8px 13px}.sq{width:32px;height:32px;flex:none;color:var(--muted)}.sq:hover{color:#fff;background:#ffffff10}
+#rooms{overflow:auto;min-height:50px;flex:1;scrollbar-width:thin}.hint{padding:5px 13px;color:var(--fade);font-size:13px;line-height:1.6}
+.profile{padding:17px 5px 4px;border-top:1px solid var(--line);margin-top:11px;gap:9px}.avatar{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;border-radius:12px;font-weight:700;background:#2c3546;color:#c0d8ff;font-size:14px}.my{background:#293728;color:var(--lime)}
+main{flex:1;min-width:0;overflow:auto;scrollbar-width:thin}
+header{height:73px;padding:0 4.7%;border-bottom:1px solid #252b32;display:flex;gap:14px;align-items:center}
+header h2{font-size:17px} .stat{font-size:12px;color:#bcc4ce;padding:6px 11px;background:#1a1f26;border:1px solid var(--line);border-radius:24px;gap:8px;display:inline-flex;align-items:center;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7d8896;flex:none}.ready{color:var(--lime)}.ready .dot,.dot.ready{background:var(--lime);box-shadow:0 0 10px #b9f66b48}.pending .dot,.dot.pending{background:#ffc376}.error .dot{background:#ff948d}
+.mainbody{width:100%;max-width:none;padding:clamp(22px,3.8vh,38px) 4.7%}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 50%,#284033 0,#182720 32%,#171e20 65%,#191e24);border:1px solid #334239;border-radius:20px;isolation:isolate;min-height:250px;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,3.6vw,42px)}
+.hero p{margin:13px 0 25px;color:#b8c5c3;font-size:15px;max-width:62%;line-height:1.55}.hero h1{max-width:72%}.art{position:absolute;height:110%;width:auto;right:-3%;top:-5%;z-index:-1;pointer-events:none}
+.btn{padding:0 17px;min-height:42px;border-radius:10px;font-size:14px;background:#232931;border:1px solid #363e49}
+.btn:hover{background:#2c343e}.primary{background:var(--lime);color:#15210f;border:1px solid var(--lime)}.primary:hover{background:#cdfb92}
+.danger{color:#ffaaa7;background:#322324;border-color:#523032}.danger:hover{background:#482a2e}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.section{margin:28px 0 14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{padding:16px 20px;display:flex;align-items:center;gap:16px}.row+.row{border-top:1px solid var(--line)}
+.step{display:grid;place-items:center;color:#c4cbd6;background:#232932;border-radius:11px;width:40px;height:40px;flex:none}.step .i{width:21px;height:21px}.row p{font-size:13px;margin-top:3px}
+.mono{font:14px Consolas,monospace;font-variant-numeric:tabular-nums}
+.roomcard{padding:22px 25px}.roomcard h1{font-size:30px;margin:6px 0 0}.roomcard .actions{margin-top:21px}
+.ip{background:#11151a;padding:14px 16px;border:1px solid var(--line);border-radius:12px;margin-top:18px}.ip b{font:600 19px Consolas,monospace;letter-spacing:.4px;user-select:text;display:block;margin-top:3px}
+.note{display:flex;align-items:flex-start;gap:9px;padding:14px 0;color:var(--muted);font-size:13px}.note .i{margin-top:1px}.note.bad,#msg{color:#ffb4a1}
+.right{text-align:right}.subtle{font-weight:550;color:var(--muted);padding:7px 10px;font-size:13px}
+.link{color:var(--lime)}.empty{text-align:center;padding:28px 20px}.empty p{margin:7px auto 0;max-width:400px}.peerip{font-family:Consolas,monospace;user-select:text;color:#c6d1de;padding:5px}
+dialog{background:#191e25;color:var(--text);width:min(440px,93%);border-radius:20px;padding:26px;border:1px solid #383f49;box-shadow:0 22px 100px #0009;max-height:92vh}
+dialog::backdrop{background:#06090cc9;backdrop-filter:blur(4px)}dialog h2{font-size:21px}dialog p{margin-top:12px;font-size:14px}dialog form{margin:0}dialog .actions{justify-content:flex-end;margin-top:18px}label{display:block;font-weight:560;font-size:13px;margin:20px 0 8px}
+input,textarea{padding:12px 13px;width:100%;border:1px solid #3c4652;border-radius:9px;background:#11161c;user-select:text;resize:none;outline:0}
+input::placeholder,textarea::placeholder{color:#8290a1}textarea{word-break:break-all;line-height:1.4!important}.callout{font-size:13px;padding:13px;background:#212932;border-radius:11px;color:#c8d3df;margin:16px 0 0}
+#msg{font-size:13px;margin-top:12px}.help h3{margin-top:18px}.help p{margin-top:6px;font-size:13px}.help{max-height:56vh;overflow-y:auto;scrollbar-width:thin;padding-right:6px}.version{margin-top:17px;border-top:1px solid var(--line);padding-top:12px;font-size:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e2f6d2;color:#1b2b14;border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 10px 32px #0005;z-index:10}
+#toast:empty{display:none}.overview .nav{border-radius:0;padding:15px 20px;color:var(--text)}.overview .nav+.nav{border-top:1px solid var(--line)}
+@media(max-width:960px){.hero{min-height:222px;padding:24px}.art{height:95%;top:1%;right:-10%}.hero p{font-size:14px;max-width:65%}.btn{font-size:13px;padding:0 12px}.mainbody{padding:22px 4%}.section{margin-top:22px}.row{padding:14px}.brand{font-size:21px}aside{padding:0 11px 15px}}
+@media(max-width:805px){aside{flex-basis:185px}.hero .art{opacity:.48;right:-105px}.hero h1,.hero p{max-width:86%}.hero{padding:18px}.btn{min-height:38px;padding:0 10px}.profile{gap:6px}.row{gap:11px}.row p{font-size:12px}.roomcard{padding:16px}.avatar{width:32px;height:32px}.brand{padding:0 4px}.brand svg{width:30px}.nav{padding:10px 8px}.mainbody{padding:17px}.peerip{font-size:12px}}
+@media(max-width:650px){aside{flex-basis:156px}.brand{font-size:17px;gap:6px}.hero .art{display:none}.hero h1,.hero p{max-width:100%}.profile .avatar,.step{display:none}.nav{gap:6px;font-size:12px}.row{flex-wrap:wrap}}
+@media(max-height:650px){.brand,header{height:58px}.hero{min-height:194px;padding:21px}.hero p{margin:10px 0 16px}.section{margin-top:17px}.row{padding:12px 17px}.mainbody{padding-top:17px}.roomshead{margin-top:12px}}
+
+.netbutton{display:inline-flex;gap:7px;align-items:center;color:#b1bfcd;font-weight:500;max-width:100%;margin-top:14px;padding:4px 0;font-size:13px}
+.netbutton .i{height:16px;width:16px}.netbutton span{overflow:hidden;text-overflow:ellipsis}
+.netbutton:hover,.netbutton.alert{color:var(--lime)}
+#route{width:100%;background:#11161c;border:1px solid #3c4652;border-radius:9px;color:var(--text);font:inherit;padding:11px 9px}
+#route:focus{outline:2px solid var(--lime)}
+#node{margin-top:10px}
+#checkGrid{background:#12171c;margin:12px 0 6px;border-radius:10px;overflow:hidden}
+.checkRow{display:flex;align-items:center;gap:8px;font-size:12px;padding:11px 12px;justify-content:space-between}
+.checkRow+.checkRow{border-top:1px solid var(--line)}
+.checkRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text;font:12px Consolas,monospace}
+.checkRow b{font-weight:550;white-space:nowrap;color:var(--muted)}
+.checkRow b.good{color:var(--lime)}.checkRow b.fail{color:#ffb4a1}
+#netHint,.nethint{font-size:12px;line-height:1.55;margin-top:8px;color:#a8b5c3}
+#check{padding:7px 0}
+#msg:empty{margin:0}
+#modal:has(#route){width:min(466px,94%);scrollbar-width:thin}
+main{display:flex;flex-direction:column;overflow:hidden}
+#scroller{overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
+#versionBar{flex:none;display:flex;justify-content:flex-end;align-items:center;padding:0 4.7%;height:38px;gap:14px;color:var(--fade);font-size:12px}
+#versionBar button{font-size:12px;color:#a8b6c4;font-weight:500;gap:6px;padding:5px 0}
+#versionBar button:hover,#versionBar button.fresh{color:var(--lime)}
+#versionBar .i{width:15px;height:15px}
+#versionBar #versionBtn{font-family:Consolas,monospace;font-size:12px;letter-spacing:.25px;color:#b9c5d0}
+#versionBar #checkBtn{position:relative;padding-right:10px;margin-right:-5px}
+#checkBtn:after{content:"";position:absolute;right:0;width:1px;height:12px;background:#36404a}
+#modal:has(.upd){width:min(494px,94%);scrollbar-width:thin}
+.upd{font-size:13px;overflow-wrap:anywhere}
+.upd .summary{border:1px solid #394338;border-radius:13px;padding:16px;margin:17px 0;display:flex;gap:13px;align-items:center;background:linear-gradient(112deg,#253126,#1a2424)}
+.upd .summary .symbol{display:grid;place-items:center;flex:none;color:#162616;background:var(--lime);width:38px;height:38px;border-radius:11px}
+.upd .summary h3{font-size:17px}.upd .summary small{display:block;color:#bbc9bc;margin-top:3px}
+.upd h3{font-size:14px}.upd ul{padding:0 0 0 17px;margin:9px 0 15px;color:#c1ceda;max-height:156px;overflow:auto;scrollbar-width:thin}
+.upd li+li{margin-top:5px}.upd li::marker{color:var(--lime)}
+.upd p{font-size:13px}.upd .small{font-size:12px;color:#a7b3bd}
+.change{display:flex;justify-content:space-between;font:13px Consolas,monospace;color:#c1ceda;background:#13191e;padding:9px 12px}
+.change+.change{border-top:1px solid var(--line)}
+.changes{border-radius:8px;overflow:hidden;margin-top:9px}
+.upd .subtle{padding:4px 0;margin-top:7px}.upd .warn{color:#ffb4a1}
+.switchRow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-radius:0;width:100%;margin:16px 0 0;padding:16px 0 4px;gap:12px;font-size:14px;font-weight:500;color:#d9e1eb}
+.switchRow:hover{background:none;color:#fff}
+.switchRow i{height:22px;width:40px;border-radius:20px;position:relative;background:#505969}
+.switchRow i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .13s}
+.switchRow[aria-checked=true] i{background:#b4fa6b}
+.switchRow[aria-checked=true] i:after{background:#1b2811;transform:translateX(18px)}
+@media(min-height:660px) and (max-height:756px){.mainbody{padding-top:20px;padding-bottom:15px}.hero{min-height:224px;padding:29px 35px}.section{margin-top:24px}.row{padding-block:14px}}
+@media(max-height:570px){#versionBar{height:31px}}
+
+#versionBar #aboutApp{margin-right:auto;gap:6px}
+#donate{color:var(--lime);background:#b9f66b0c;border:1px solid #b9f66b1c;min-height:42px;font-size:13px;margin:6px 0 3px;padding-inline:12px;gap:10px}
+#donate .i,.donateLink .i{fill:currentColor;stroke-width:1}
+#donate:hover{background:#b9f66b1c;border-color:#b9f66b33}
+#participant{position:fixed;right:24px;bottom:48px;display:flex;align-items:center;gap:11px;max-width:min(400px,80vw);border:1px solid #384834;padding:14px 18px;border-radius:14px;color:#e3efdb;background:#212a22;box-shadow:0 6px 25px #0007;z-index:11;overflow-wrap:anywhere;pointer-events:none}
+#participant:empty{display:none}
+#participant svg{color:var(--lime)}
+.appOptions .switchRow{margin-top:0;padding:16px 0;white-space:normal;gap:15px}
+.appOptions .switchRow:first-child{border-top:0}
+.appOptions .switchRow small{display:block;color:#aab4bf;font-size:12px;font-weight:400;margin-top:5px}
+.appOptions .switchRow i{flex:none}
+.appOptions .callout{margin:0;font-size:12px;line-height:1.55}
+.logoBox{display:flex;gap:15px;align-items:center;margin:20px 0}
+.logoBox svg{width:53px;height:53px;flex-shrink:0}
+.logoBox h3{font-size:23px;letter-spacing:-.7px}
+.logoBox small{color:#bdc6d1}
+.aboutLinks{margin:20px 0 2px;overflow:hidden;border:1px solid #343c46;border-radius:14px}
+.aboutLinks button{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:14px 15px;border-radius:0;font-weight:550}
+.aboutLinks button+button{border-top:1px solid #343c46}
+.aboutLinks button .i:last-child{margin-left:auto;color:var(--fade);width:15px}
+.donateLink{color:var(--lime)}
+.loadbox{margin:22px 0 0;padding:18px;border:1px solid #354233;background:#171e1c;border-radius:14px}
+.loadbox strong{font:600 25px/1.1 Consolas,monospace;color:var(--lime)}
+.loadbox .progress{height:9px;overflow:hidden;border-radius:9px;background:#313d37;margin:18px 0 12px}
+.loadbox .progress b{display:block;height:100%;background:var(--lime);border-radius:8px;transition:width .12s}
+.loadbox .mono{font-size:12px;color:#c0cec7}
+.roomcard .sq[data-a=rename]:hover{color:var(--lime)}
+.profile .grow{cursor:pointer}
+.profile .grow:hover small{color:var(--lime)}
+@media(max-height:650px){.nav{padding-block:7px;min-height:36px}.profile{margin-top:8px;padding-top:10px}#donate{min-height:38px;margin-block:3px}.roomshead{margin-block:8px 4px}}
+@media(max-width:805px){#donate{padding-inline:7px;gap:6px;font-size:12px}#versionBar{gap:12px;padding:0 3.5%}.nav{font-size:13px}}
+@media(max-width:700px){#donate{font-size:11px}#donate svg{display:none}#versionBar #aboutApp{font-size:11px}#versionBar button{font-size:11px}}
+/* Update strip belongs to the right pane and stays above its scroll area. */
+#releaseBar{flex:none;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 3.2% 8px 4.7%;background:var(--lime);color:#18290e;position:relative}
+#releaseBar[hidden],#barTrack[hidden]{display:none}
+#releaseBar>.i{width:21px;height:21px;stroke-width:2}
+#barText{font-weight:650;font-size:14px;letter-spacing:-.15px;overflow-wrap:anywhere}
+#barVersion{padding:3px 7px;border-radius:6px;background:#1a290e12;font:600 12px Consolas,monospace;color:#274219}
+#barOpen{background:#192913;color:#e3ffc4;padding:8px 16px;font-size:13px;border-radius:9px;margin-left:auto}
+#barOpen:hover{background:#304425;color:white}
+#barLater{color:#24361b}
+#barLater:hover{background:#1d340f19}
+#releaseBar button:focus-visible{outline-color:#15240f}
+#barTrack{position:absolute;bottom:0;left:0;right:0;height:3px;background:#2344142b}
+#barTrack b{display:block;height:100%;background:#286023;transition:width .15s}
+#releaseBar:not([hidden])+#scroller header{height:57px}
+#releaseBar:not([hidden])+#scroller .mainbody{padding-block:18px}
+#releaseBar:not([hidden])+#scroller .hero{min-height:204px;padding-block:22px}
+#releaseBar:not([hidden])+#scroller .section{margin-top:20px}
+@media(max-width:850px){#releaseBar{min-height:48px;gap:8px;padding:7px 10px 7px 16px}#barText{font-size:13px}#barOpen{padding:7px 12px}#barLater{width:28px}}
+@media(max-width:665px){#releaseBar>.i{display:none}#barVersion{padding-inline:3px}#barText{font-size:12px}}
+/* Compact navigation. Use real buttons with names in either layout. */
+.brand{flex:none;gap:9px;padding-inline:8px 0}
+.brand>svg{flex:none}
+.brandName{min-width:0}
+#sideToggle{margin-left:auto;flex:none;width:29px;height:32px}
+#sideToggle .i{height:17px;width:17px;stroke-width:2.1}
+#sideToggle:hover{color:var(--lime)}
+#profileLink{display:flex;align-items:center;gap:9px;justify-content:flex-start;flex:1;min-width:0;font-weight:600;white-space:nowrap}
+#profileLink small{display:block;margin-top:1px;font-weight:400}
+#profileLink:hover small{color:var(--lime)}
+#profileLink:hover{background:none}
+#rooms .nav{position:relative}
+#rooms .nav>.i{width:15px}
+.roomMini{display:none}
+#rooms .nav:focus-visible{outline-offset:-2px}
+@media(max-width:960px){.brand{font-size:20px;gap:7px;padding-left:4px}.brand>svg{width:31px;height:31px}}
+@media(max-width:805px){.brand{font-size:18px;gap:6px;padding-left:3px}.brand>svg{width:28px;height:28px}#sideToggle{width:25px}#profileLink{gap:7px}}
+@media(max-width:650px){.brand{font-size:15px;gap:4px}.brand>svg{width:24px;height:24px}}
+aside.compact{flex:0 0 84px;padding-inline:9px}
+.compact .brand{justify-content:center;gap:3px;padding:0}
+.compact .brand>svg{width:31px;height:31px}
+.compact #sideToggle{margin:0;width:25px}
+.compact #sideToggle .i{transform:rotate(180deg)}
+.compact .brandName,.compact .navText,.compact .roomshead .label,.compact #rooms .hint,.compact #rooms .nav>.clip,.compact #rooms .nav>.i,.compact #profileLink .grow,.compact .profile>.sq{display:none}
+.compact .nav,.compact #donate{justify-content:center;gap:0;padding-inline:0;width:46px;margin-inline:auto;display:flex;border-radius:12px}
+.compact #donate .i{display:block}
+.compact .nav .i{width:20px;height:20px}
+.compact .roomshead{margin-inline:0;justify-content:center}
+.compact .roomshead .sq{height:34px;width:42px;border:1px dashed #3c4650;border-radius:10px}
+.compact .roomshead .sq:hover{color:var(--lime);border-color:#748666}
+.compact #rooms .nav{padding:0;width:42px;height:40px;min-height:40px;margin-bottom:6px;background:#1e242d;border:1px solid #2b333d;color:#ced7e1}
+.compact #rooms .nav:hover{background:#2c3540}
+.compact #rooms .nav.active{background:#293524;color:var(--lime);border-color:#557143}
+.compact #rooms .dot{position:absolute;bottom:2px;right:2px;outline:2px solid #14181e}
+.compact #rooms .roomMini{display:inline;font-size:13px;font-weight:650;letter-spacing:.1px}
+.compact .profile{padding-inline:0}
+.compact #profileLink{justify-content:center;gap:0}
+.compact #profileLink .avatar{display:grid;width:38px;height:38px}
+@media(max-height:500px){aside .brand{height:49px}.compact #rooms .nav{height:35px;min-height:35px}.compact .roomshead{margin-top:5px}}
+/* Shared content edges when maximizing the window or resizing the sidebar. */
+main{container:workspace / inline-size;--inset:max(clamp(16px,4.7%,60px),calc(50% - clamp(660px,39vw,900px)))}
+header,.mainbody,#versionBar,#releaseBar{padding-inline:var(--inset)}
+#scroller{overflow-x:hidden}
+.dashboardGrid .guide{display:none}
+.dashboardGrid>section,.steps .row>div{min-width:0}
+#rooms .nav,.overview .nav{max-width:100%}
+#profile{min-width:0}
+#profileLink .grow{overflow:hidden}
+.hero .actions,.roomcard .actions{max-width:100%}
+#modal{max-height:calc(100vh - 26px);overflow-y:auto}
+#modal button.switchRow{white-space:normal}
+#modal .switchRow i{flex:none}
+#modal .actions{row-gap:7px}
+#releaseBar:not([hidden])+#scroller{--strip:54px}
+@media(min-width:1380px){
+ aside:not(.compact){flex-basis:clamp(245px,15.2vw,296px);padding-inline:clamp(16px,1vw,22px)}
+}
+@media(min-width:1500px) and (min-height:820px){
+ aside:not(.compact) .nav{font-size:15px;min-height:49px}
+ aside:not(.compact) #donate{font-size:14px}
+ .brand,header{height:clamp(80px,8.5vh,100px)}
+ #versionBar{height:50px}
+ #versionBar button,#versionBar #versionBtn{font-size:13px}
+}
+@container workspace (min-width:1020px) {
+ .dashboardGrid{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(20px,2.4cqw,42px)}
+ .dashboardGrid .guide{display:block}
+ .mainbody>.guide .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4cqw,23px);border:0;background:transparent;overflow:visible}
+ .mainbody>.guide .row{flex-direction:column;align-items:flex-start;padding:clamp(20px,2cqw,34px);border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+ .mainbody>.guide .row p{margin-top:7px;line-height:1.55}
+ .mainbody>.guide .step{color:var(--lime);background:#263124}
+ .mainbody>.guide .step .i{height:24px;width:24px}
+ .mainbody>.guide h3{font-size:clamp(16px,1.3cqw,21px)}
+ .overview .nav{padding:21px 24px;font-size:15px}
+ .steps .row p,.roomcard p{font-size:clamp(14px,1.1cqw,17px)}
+ .roomcard{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,30cqw,430px);column-gap:4cqw;align-items:center;padding:clamp(28px,2.7cqw,46px)}
+ .roomcard>.flex:first-child{grid-column:1/-1}
+ .roomcard>p,.roomcard>.actions,.roomcard>.netbutton{grid-column:1}
+ .roomcard>.netbutton{justify-self:start}
+ .roomcard>.ip{grid-column:2;grid-row:2/5;margin-top:12px;padding:21px 24px}
+ .roomcard>.ip b{font-size:clamp(21px,1.6cqw,26px)}
+ .roomcard>.ip small{font-size:14px}
+ .roomcard:not(:has(.ip))>p{grid-column:1/-1}
+ .roomcard h1{font-size:clamp(30px,2.55cqw,44px)}
+ .roomcard+.section+.card .row{padding-inline:clamp(21px,2.4cqw,38px)}
+ .row small{font-size:13px}
+ .note{font-size:14px}
+ .hero .art{right:-1%;height:118%;top:-9%}
+}
+@media(min-height:725px){
+ @container workspace (min-width:1020px){
+  header h2,.section,.section h2{font-size:clamp(19px,1.55cqw,25px)}
+  .stat{font-size:14px;padding:7px 14px}
+  .mainbody,#releaseBar:not([hidden])+#scroller .mainbody{padding-block:clamp(24px,3.8vh,52px)}
+  #releaseBar:not([hidden])+#scroller header{height:clamp(62px,7.5vh,88px)}
+  .hero,#releaseBar:not([hidden])+#scroller .hero{
+   min-height:clamp(254px,calc(34vh - var(--strip,0px) * .5),450px);
+   padding:clamp(29px,3.9vh,64px) clamp(36px,4.5cqw,86px)
+  }
+  .hero h1{font-size:clamp(38px,min(3.65cqw,5.35vh),68px)}
+  .hero p{font-size:clamp(16px,1.35cqw,21px);line-height:1.52;margin-block:1.7vh 3vh}
+  .hero .btn,.roomcard .btn{font-size:clamp(14px,1.15cqw,17px);min-height:clamp(44px,5vh,56px);padding-inline:clamp(16px,1.5cqw,26px)}
+  .hero .actions,.roomcard .actions{gap:14px}
+  .section,#releaseBar:not([hidden])+#scroller .section{margin-block:clamp(24px,3.8vh,52px) clamp(14px,1.9vh,25px)}
+  .row{padding:clamp(16px,1.85vh,28px) clamp(20px,1.6cqw,32px)}
+  .row h3{font-size:clamp(16px,1.2cqw,20px)}
+  .step{width:clamp(40px,3.4cqw,54px);height:clamp(40px,3.4cqw,54px)}
+  .peerip,.roomcard+.section+.card .mono{font-size:16px}
+  .roomcard .netbutton{font-size:14px}
+ }
+}
+@container workspace (min-width:1100px) and (max-width:1300px){
+ .hero .art{max-width:49%;right:-2%}
+}
+@container workspace (min-width:720px) and (max-width:1100px){
+ .hero .art{max-width:48%;right:-4%}
+}
+@container workspace (min-width:550px) and (max-width:720px){
+ .hero .art{right:-9%;width:46%;top:0;height:100%;opacity:.75}
+ .hero h1{font-size:clamp(23px,4.45cqw,31px)}
+}
+@container workspace (max-width:550px){
+ .hero .art{display:none}
+ .hero h1,.hero p{max-width:100%}
+ .hero .actions,.roomcard .actions{gap:7px}
+ .btn{font-size:12px;padding-inline:10px;gap:6px}
+ .btn .i{height:16px;width:16px}
+ .row .right{font-size:12px}
+ .peerip{font-size:12px}
+ #versionBar{gap:10px}
+ #versionBar button,#versionBar #versionBtn{font-size:11px}
+}
+@container workspace (max-width:415px){
+ #versionBar button .i{display:none}
+ #versionBar button,#versionBar #versionBtn{font-size:10px}
+ #releaseBar>.i{display:none}
+ #barText{font-size:12px}
+ #barOpen{padding-inline:8px;font-size:12px}
+ #barVersion{font-size:11px}
+ .roomcard>.flex:first-child{gap:5px}
+ .roomcard h1{font-size:23px}
+ .roomcard .ip{padding:11px}
+ .roomcard .ip b{font-size:16px}
+ .hero .actions>.btn,.roomcard .actions>.btn{flex-grow:1}
+}
+@media(max-width:565px){
+ aside:not(.compact){flex-basis:137px;padding-inline:6px}
+ aside:not(.compact) .brand{gap:2px;font-size:14px;padding-inline:0}
+ aside:not(.compact) .nav{font-size:11px;gap:5px;padding-inline:5px}
+ aside:not(.compact) #donate{font-size:10px;padding-inline:1px}
+ aside:not(.compact) .profile{padding-inline:0}
+ .roomshead{margin-inline:4px}
+ #versionBar #aboutApp{font-size:10px}
+}
+@media(max-height:440px){
+ #sidebar{overflow-y:auto;scrollbar-width:thin}
+ #sidebar .nav{min-height:33px;padding-block:4px}
+ .roomshead{margin-block:3px}
+ #rooms{min-height:39px}
+ .profile{margin-top:3px;padding-top:6px}
+ .brand,header{height:46px}
+ #releaseBar{min-height:40px;padding-block:3px}
+ #modal{padding:17px}
+}
+</style></head>
+<body>
+<aside id="sidebar" aria-label="Главное меню">
+<div class="brand"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="17" fill="#b9f66b"/><path fill="#132117" d="M22 11h34L45 23H25l-4 4h25l7 8-17 18H6l11-12h17l4-4H15l-7-8z"/></svg><span class="brandName">SquadPort</span><button id="sideToggle" class="sq" data-i="collapse" data-a="sidebar" aria-controls="sidebar" aria-expanded="true" aria-label="Свернуть меню" title="Свернуть меню"></button></div>
+<button class="nav" data-a="home" id="home"></button>
+<div class="flex roomshead"><span class="label grow">Комнаты</span><button class="sq" title="Создать комнату" data-a="create" data-i="plus"></button></div>
+<div id="rooms"></div>
+<button class="nav" data-a="join" id="joinNav"></button>
+<button class="nav" data-a="help" id="helpNav"></button>
+<button class="nav" data-a="options" id="optionsNav"></button>
+<button class="nav" data-a="donate" id="donate" title="Открыть Donatty в браузере"></button>
+<div class="flex profile" id="profile"></div>
+</aside>
+<main><div id="releaseBar" hidden>
+<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+<span id="barText" role="status"></span><span id="barVersion"></span>
+<button id="barOpen" data-a="updates">Обновить</button>
+<button id="barLater" class="sq" data-i="close" data-a="later" title="Напомнить при следующем запуске" aria-label="Скрыть до следующего запуска"></button>
+<div id="barTrack" hidden><b></b></div></div><div id="scroller"><header><h2 class="grow" id="title">Обзор</h2><span id="status" class="stat">Загрузка…</span></header>
+<div id="body" class="mainbody"></div></div>
+<footer id="versionBar"><button id="aboutApp" data-a="aboutApp"></button><button id="checkBtn" data-a="updates"></button><button id="versionBtn" data-a="about" title="Что нового"></button></footer></main>
+<dialog id="modal"><form id="form"><div class="flex"><h2 class="grow" id="mt"></h2><button class="sq" title="Закрыть" type="button" data-i="close" data-a="close"></button></div><div id="mc"></div><div role="alert" id="msg"></div><div class="actions" id="ma"></div></form></dialog>
+<div id="participant" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
+<script>
+'use strict';
+(()=>{
+const token="__CAPABILITY__", $=s=>document.getElementById(s);
+const glyphs={collapse:'m15 6-6 6 6 6',heart:'M12 21 3.3 12.2C-2 6.6 5.3-.5 10 4.7l2 2 2-2c4.7-5.2 12 1.9 6.7 7.5Z',pen:'M4 16 16.8 3.2a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L8 20l-5 1Z M15 5l4 4',external:'M13 4h7v7m0-7L10 14 M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',plus:'M12 5v14M5 12h14',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',join:'M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9 M3 12h12 M10 7l5 5-5 5',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14 M12 17v.2',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6',gear:'M4 7h8m4 0h4M4 17h4m4 0h8M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',close:'M6 6l12 12M6 18 18 6',copy:'M9 9h12v12H9z M5 15H3V3h12v2',nodes:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M6 16v-4h12v4M12 8v4',game:'M9 6h6q5-2 6 4l1 7q-1 5-6-1H8q-5 6-6 1l1-7q1-6 6-4z M6 11h4m-2-2v4M15 12v.2M18 10v.2',monitor:'M3 4h18v13H3z M12 17v4M8 21h8',power:'M12 2v10 M6 5a9 9 0 1 0 12 0',remove:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7m4-7v7',arrow:'M10 6l6 6-6 6',invite:'M4 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1 M14 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M17 9h6m-3-3v6',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.1'};
+const icon=n=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[n]+'"/></svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const button=(a,i,t,kind='')=>'<button class="btn '+kind+'" data-a="'+a+'">'+icon(i)+t+'</button>';
+const square=(a,i,t)=>'<button class="sq" title="'+t+'" aria-label="'+t+'" data-a="'+a+'">'+icon(i)+'</button>';
+let selected='',data=null,busy=false,polling=false,timer,mode='',last='',secret='',seq=0;
+const dialog=$('modal');
+const art=`<svg viewBox="0 0 330 270" class="art" fill="none" aria-hidden="true">
+<defs><pattern id="grid" width="88" height="48" patternUnits="userSpaceOnUse"><path d="M0 0L88 48M0 48L88 0" opacity=".36" stroke="#528367" stroke-width=".7"/></pattern>
+<radialGradient id="halo"><stop stop-color="#b6ff62" stop-opacity=".3"/><stop offset="1" stop-color="#88ff93" stop-opacity="0"/></radialGradient>
+<linearGradient id="cap" x2=".95" y2=".75"><stop stop-color="#daffa4"/><stop offset="1" stop-color="#8fdf4d"/></linearGradient>
+<linearGradient id="deck"><stop stop-color="#293c35"/><stop offset=".5" stop-color="#496154"/><stop offset=".505" stop-color="#203b2e"/><stop offset="1" stop-color="#182f24"/></linearGradient>
+<g id="layer"><path d="M108 132v14q0 5 6 9l61 34q8 4 15 0l61-34q6-4 6-9v-14" fill="url(#deck)" stroke="#57765c"/>
+<path d="M113 126l61-34q9-5 17 0l61 34q10 6 0 12l-61 34q-8 5-17 0l-61-34q-10-6 0-12" fill="#2c4737" stroke="#80b47b"/>
+<path d="M123 149l12 7m6 3l2 1m5 3l2 1" stroke="#baff66" stroke-width="2.4" stroke-linecap="round"/></g>
+<g id="pad"><path d="M-19 0v9q0 5 19 13 19-8 19-13V0" fill="#274831" stroke="#6b9661"/><path d="M-19 0L0-10 19 0 0 11Z" fill="#b2ec78" stroke="#e0ffba"/><circle r="4" fill="#26431d"/></g></defs>
+<path d="M0 0h330v270H0z" fill="url(#grid)"/><circle cx="185" cy="133" r="137" fill="url(#halo)"/>
+<g stroke="#82b653" stroke-width="1.6"><path d="M-3 116L68 154 126 124M233 128L294 96 339 120M166 167L115 195 159 219 44 282M211 170L311 226 342 208M215 93L260 69 162 16 205-7M129 104L79 77 17 111"/></g>
+<g stroke="#dcffa2" stroke-width="2"><path d="M104 136l13-7M123 200l17 9M255 116l16-9M281 210l13 7M90 83l19 10"/></g>
+<use href="#pad" x="79" y="74"/><use href="#pad" x="294" y="94"/><use href="#pad" x="157" y="217"/>
+<use href="#layer" y="19"/><use href="#layer" y="1"/><path d="M115 113l67-38 68 38-67 38z" fill="url(#halo)" stroke="#b4f56e" stroke-dasharray="2 4"/>
+<path d="M108 96v12q0 5 6 9l61 34q8 4 15 0l61-34q6-4 6-9V96" fill="#72ae47" stroke="#cffb8f"/>
+<path d="M113 90l61-34q9-5 17 0l61 34q10 6 0 12l-61 34q-8 5-17 0l-61-34q-10-6 0-12" fill="url(#cap)" stroke="#e7ffbd" stroke-width="1.8"/>
+<path d="M22 11h34L45 23H25l-4 4h25l7 8-17 18H6l11-12h17l4-4H15l-7-8z" transform="matrix(.92 .5 -.92 .5 183 64)" fill="#1e3c2b"/>
+<g fill="#d0ffa2"><circle cx="68" cy="154" r="3"/><circle cx="260" cy="69" r="3"/><circle cx="115" cy="195" r="3"/></g></svg>`;
+const phases={off:'Не в сети',starting:'Подключение',address:'Получение IP',waiting:'Поиск узла',ready:'В сети',error:'Ошибка связи'};
+const badge=phase=>'<span class="dot '+(phase==='ready'?'ready':phase==='off'?'':'pending')+'"></span>';
+const current=()=>data.Rooms.find(x=>x.ID===selected);
+const initials=name=>{const words=name.trim().split(/\s+/);return (words.length>1?Array.from(words[0])[0]+Array.from(words[1])[0]:Array.from(words[0]).slice(0,2).join('')).toUpperCase()};
+const menu=r=>'<button class="nav '+(selected===r.ID?'active':'')+'" data-a="room" aria-label="'+esc(r.Name)+'" title="'+esc(r.Name)+'" data-id="'+r.ID+'"><span class="roomMini" aria-hidden="true">'+esc(initials(r.Name))+'</span>'+badge(data.Active===r.ID?data.Live.Phase:'off')+'<span style="text-align:left" class="clip grow">'+esc(r.Name)+'</span>'+icon('arrow')+'</button>';
+const step=(i,t,p)=>'<div class="row"><span class="step">'+icon(i)+'</span><div><h3>'+t+'</h3><p>'+p+'</p></div></div>';
+const actions=()=>'<div class="actions">'+button("create","plus","Создать комнату","primary")+button("join","join","Войти по коду")+'</div>';
+function dashboard(){
+ const rooms=data.Rooms;
+ const steps='<section class="guide"><h2 class="section">Как начать игру</h2><div class="card steps">'+
+ step('nodes',rooms.length?'Выберите комнату':'Создайте комнату',rooms.length?'Откройте комнату и нажмите «Подключиться».':'Придумайте название и подключитесь к виртуальной сети.')+
+ step('invite','Позовите друзей','Отправьте код комнаты. Друзья введут его в SquadPort.')+
+ step('game','Запустите игру','Откройте сервер в игре. Друзья смогут войти по вашему IP и порту.')+'</div></section>';
+ return '<div class="hero">'+art+'<h1>Соберите команду</h1><p>Объедините компьютеры в одну сеть<br>для совместной игры по LAN.</p>'+actions()+'</div>'+
+ (rooms.length?'<div class="dashboardGrid"><section><h2 class="section">Мои комнаты</h2><div class="card overview">'+rooms.map(menu).join('')+'</div></section>'+steps+'</div>':steps);
+}
+function peerRow(p,self){
+ const ping=String(p.Ping??'').trim()===''?NaN:Number(p.Ping);
+ return '<div class="row"><div class="avatar '+(self?'my':'')+'">'+esc(p.Name.slice(0,2).toUpperCase())+'</div><div class="grow"><h3 class="clip">'+esc(p.Name)+'</h3><small>'+esc(p.Mode)+'</small></div><div class="right">'+(self?'':Number.isFinite(ping)&&ping>=0&&ping<60000?'<b class="mono">'+Math.round(ping)+' мс</b>':'—')+'</div><button class="peerip" data-a="copyip" data-ip="'+esc(p.IP)+'" title="Скопировать IP">'+esc(p.IP)+icon('copy')+'</button></div>'
+}
+function roomView(r){
+ const l=data.Live,on=data.Active===r.ID,elsewhere=data.Active&&!on,ready=on&&l.Phase==='ready',peers=l.Peers||[];
+ let sub=elsewhere?'Подключение уже открыто в другой комнате.':!on?'Подключитесь к сети, чтобы увидеть участников.':ready?(peers.length?'Участники на связи. Можно запускать игру.':'Узел доступен. Дождитесь подключения друзей.'):(l.Problem||'Подождите, пока Windows настроит виртуальную сеть.');
+ return '<div class="card roomcard"><div class="flex"><div class="grow"><div class="label">Игровая комната</div><h1>'+esc(r.Name)+'</h1></div>'+square('rename','pen','Переименовать комнату')+(!on?square('remove','remove','Забыть комнату'):'')+'</div><p style="margin-top:12px">'+esc(sub)+'</p><div class="actions">'+(on?button("stop","power","Отключиться","danger"):elsewhere?button("active","arrow","Открыть активную"):button("connect","power","Подключиться","primary"))+button("invite","invite","Пригласить")+'</div>'+
+ '<button class="netbutton '+(on&&l.Phase==='waiting'?'alert':'')+'" data-a="settings">'+icon('nodes')+'<span>'+ (data.Node==='auto'?'Авто · два узла сообщества':'Общий узел · '+esc(data.Node))+'</span>'+icon('arrow')+'</button>'+
+ (on?'<div class="ip flex"><div class="grow"><small>Мой виртуальный IP</small><b>'+esc(l.IP||'—')+'</b></div>'+(l.IP?square('copyself','copy','Скопировать мой IP'):'')+'</div>':'')+'</div>'+
+ (on?'<div class="section flex"><h2 class="grow">Участники'+(l.IP?' · '+(peers.length+1):'')+'</h2><button class="subtle" data-a="help">'+icon('help')+'Как играть</button></div><div class="card">'+
+ (l.IP?peerRow({Name:data.Nick,Mode:'Этот компьютер',IP:l.IP},true)+peers.map(p=>peerRow(p,false)).join(''):'')+
+ (!peers.length?'<div class="empty"><h3>'+(ready?'Ожидаем друзей':'Идёт подключение')+'</h3><p>'+(ready?'Передайте код тем, с кем хотите играть.':'Адреса появятся после подключения.')+'</p></div>':'')+'</div>':'')+
+ '<div class="note">'+icon('info')+'<span>'+(data.Desktop.Tray?'При сворачивании SquadPort останется в трее. Закрытие окна отключит сеть.':'Во время игры сверните SquadPort. Закрытие окна отключит сеть.')+'</span></div>';
+}
+let lastNotice=0,noticeTimer;
+function notifyPeer(){
+ const d=data.Desktop;
+ if(!data.Active||!d.Notify)$('participant').replaceChildren();
+ if(d.Serial===lastNotice)return;
+ lastNotice=d.Serial;
+ if(!d.Notify||!d.Notice||document.hidden)return;
+ clearTimeout(noticeTimer);
+ $('participant').innerHTML=icon('user')+'<span>'+esc(d.Notice)+'</span>';
+ noticeTimer=setTimeout(()=>$('participant').replaceChildren(),4200)
+}
+let greeted=false;
+function paint(){
+ const compact=data.Desktop.Compact;
+ if(!greeted&&data.Desktop.Updated){greeted=true;toast('Установлена версия '+data.Updates.Current.Version)}
+ $('sidebar').classList.toggle('compact',compact);
+ const toggle=$('sideToggle');
+ toggle.title=compact?'Развернуть меню':'Свернуть меню';
+ toggle.setAttribute('aria-label',toggle.title);
+ toggle.setAttribute('aria-expanded',String(!compact));
+ notifyPeer();
+ if(mode==='settings'&&dialog.open)showChecks();
+ const l=data.Live,phase=l.Phase==='error'&&selected!==data.ErrorRoom?'off':l.Phase;
+ updateFooter();
+ const key=selected+JSON.stringify({...data,Updates:null});if(last===key)return;last=key;
+ $('home').className='nav'+(!selected?' active':'');
+ $('rooms').innerHTML=data.Rooms.length?data.Rooms.map(menu).join(''):'<p class="hint">Здесь появятся ваши игровые комнаты.</p>';
+ $('profile').innerHTML='<button data-a="settings" id="profileLink" title="Мой профиль · '+esc(data.Nick)+'" aria-label="Мой профиль · '+esc(data.Nick)+'"><span class="avatar my">'+esc(initials(data.Nick))+'</span><span class="grow"><span class="clip" style="display:block">'+esc(data.Nick)+'</span><small>Мой профиль</small></span></button>'+square("settings","gear","Настройки профиля");
+ $('status').className='stat '+phase;$('status').innerHTML=badge(phase)+phases[phase];
+
+ const room=current();$('title').textContent=room?'Комната':'Обзор';
+ $('body').innerHTML=(phase==='error'?'<div class="note bad">'+icon('info')+'<span class="grow">'+esc(l.Problem)+'</span>'+square('dismiss','close','Закрыть сообщение')+'</div>':'')+(room?roomView(room):dashboard());
+}
+function toast(txt){clearTimeout(timer);$('toast').textContent=txt; timer=setTimeout(()=>$('toast').textContent='',2700)}
+async function call(Op,Value='',Other=''){
+ const i=++seq;const r=await window.squad(token,{Op,Value,Other});
+ if(i===seq){data={...r,Code:''};if(r.Selected)selected=r.Selected;if(!current())selected='';paint()}
+ return r;
+}
+async function refresh(){if(busy||polling)return;polling=true;try{await call('status')}catch(e){if(!data)$('body').textContent='Не удалось загрузить профиль. Попробуйте перезапустить приложение.'}finally{polling=false}}
+function openForm(id,title,content,label=''){
+ mode=id;$('mt').textContent=title;$('mc').innerHTML=content;$('msg').textContent='';
+ $('ma').innerHTML='<button type="button" class="btn" data-a="close">'+(label?'Отмена':'Понятно')+'</button>'+(label?'<button type="submit" class="btn '+(id==='remove'?'danger':'primary')+'">'+label+'</button>':'');
+ if(!dialog.open)dialog.showModal();const field=$('field');if(field){field.focus();if(id==='invite')field.select()}
+}
+function close(){dialog.close();$('mc').replaceChildren();mode='';secret=''}
+const input=(title,hint,value='',id='field',max=32)=>'<label for="'+id+'">'+title+'</label><input id="'+id+'" maxlength="'+max+'" autocomplete="off" spellcheck="false" required placeholder="'+hint+'" value="'+esc(value)+'">';
+const trust='<div class="callout">Подключайтесь только к знакомым людям. Участники могут получить доступ к открытым сетевым службам вашего ПК.</div>';
+const saveNote='<p>После сохранения нажмите «Подключиться». Windows запросит права для сетевого адаптера.</p>';
+let showResults=false;
+function chosen(){return $('route').value==='auto'?'auto':$('node').value.trim().toLowerCase().replace(/^tcp:\/\//,'').replace(/\/$/,'')}
+function showChecks(){
+ const automatic=$('route').value==='auto', key=chosen(), working=(data.Checks||[]).some(x=>x.Status==='checking');
+ const results=showResults&&data.CheckFor===key?(data.Checks||[]):[];
+ const addresses=automatic?data.AutoNodes:[key].filter(Boolean);
+ const labels={checking:'Проверяем…',dns:'Ошибка DNS',timeout:'Нет ответа',failed:'Нет соединения'};
+ $('check').disabled=working||!key;
+ $('check').textContent=working?'Проверяем…':'Проверить связь';
+ $('checkGrid').innerHTML=addresses.map(addr=>{
+   const item=results.find(x=>x.Address===addr), status=item?.Status;
+   const good=status==='reachable',style=good?'good':status&&status!=='checking'?'fail':'';
+   const label=good?'TCP · '+item.Millis+' мс':labels[status]||'TCP';
+   return '<div class="checkRow"><span title="'+esc(addr)+'">'+esc(addr)+'</span><b class="'+style+'">'+esc(label)+'</b></div>';
+ }).join('');
+ const hint=$('netHint');
+ if(!results.length)hint.textContent=automatic?'Клиент подключается к обоим сторонним узлам. Их операторы могут видеть ваш сетевой адрес.':'Укажите один и тот же узел EasyTier на всех ПК. Проверка не отправляет код комнаты.';
+ else if(working)hint.textContent='Проверяем адреса и доступность TCP. Это займёт до 6 секунд.';
+ else if(results.some(x=>x.Status==='reachable'))hint.textContent='TCP доступен. Для игры нужен общий доступный узел. Соединение EasyTier проверяется при входе в сеть.';
+ else if(results.every(x=>x.Status==='dns'))hint.textContent='Не удалось определить IP по имени. Проверьте адрес и подключение к интернету или выберите другой узел.';
+ else hint.textContent='Нет доступных узлов. Повторите проверку через другую сеть, например точку доступа телефона, или выберите свой узел.';
+}
+function settings(){
+ const auto=data.Node==='auto';showResults=false;
+ const selector='<label for="route">Общий узел EasyTier</label><select id="route"><option value="auto">Авто · два узла сообщества</option><option value="custom">Указать адрес вручную</option></select>';
+ const entry='<input id="node" aria-label="Адрес узла" placeholder="Домен или IPv4 и порт" maxlength="260" autocomplete="off" spellcheck="false" value="'+esc(auto?'':data.Node)+'">';
+ openForm('settings','Профиль и сеть',input('Имя в игре','Как вас увидят друзья',data.Nick,'field',18)+selector+entry+'<div id="checkGrid" aria-live="polite"></div><button type="button" class="subtle link" id="check" data-a="check">Проверить связь</button><p id="netHint"></p>'+(data.Active?'<p class="nethint">Для изменения настроек отключитесь от комнаты.</p>':''),data.Active?'':'Сохранить');
+ $('route').value=auto?'auto':'custom';
+ $('route').disabled=$('field').disabled=!!data.Active;
+ $('route').onchange=()=>{
+   const a=$('route').value==='auto';
+   $('node').hidden=a;$('node').required=!a;$('node').disabled=a||!!data.Active;
+   $('msg').textContent='';showResults=false;showChecks();
+ };
+ $('node').oninput=()=>{showResults=false;$('msg').textContent='';showChecks()};
+ $('route').onchange();
+}
+let approval='',lastUpdate='';
+const size=n=>n<1024?n+' Б':n<1048576?(n/1024).toFixed(1)+' КБ':(n/1048576).toFixed(2)+' МБ';
+const upBtn=(a,t,cls='btn')=>'<button type="button" class="'+cls+'" data-a="'+a+'">'+esc(t)+'</button>';
+const transferring=u=>['downloading','installing'].includes(u.Phase);
+let dismissedVersion='';
+function releaseBar(u){
+ const bar=$('releaseBar'),running=transferring(u),v=u.Plan.Version;
+ const visible=!!v&&v!==dismissedVersion&&(u.Phase==='available'||running);
+ bar.hidden=!visible;
+ if(!visible)return;
+ const caption=running?(u.Phase==='installing'?'Установка обновления':u.Percent===100?'Файлы проверены':'Загрузка · '+u.Percent+'%'):'Доступно обновление';
+ if($('barText').textContent!==caption)$('barText').textContent=caption;
+ $('barVersion').textContent='v'+v;
+ $('barOpen').textContent=running||data.Active?'Подробнее':'Обновить';
+ $('barTrack').hidden=!running;
+ $('barTrack').firstElementChild.style.width=Math.max(0,Math.min(100,u.Percent))+'%';
+}
+function updateFooter(){
+ const u=data.Updates,available=u.Phase==='available';
+ releaseBar(u);
+ $('versionBtn').textContent='v'+u.Current.Version;
+ $('checkBtn').className=available?'fresh':'';
+ $('checkBtn').innerHTML=icon(available?'download':'refresh')+esc(transferring(u)?'Обновление · '+u.Percent+'%':available?'Доступна '+u.Plan.Version:u.Phase==='error'&&u.Plan.Newer?'Обновление прервано':u.Phase==='checking'?'Проверяем…':'Проверить обновления');
+ if(mode==='updates'&&dialog.open)drawUpdate()
+}
+function openUpdates(){
+ lastUpdate='';openForm('updates','Обновления','<div id="updatePanel" class="upd"></div>');drawUpdate()
+}
+function drawUpdate(){
+ const u=data.Updates,plan=u.Plan,ready=u.Phase==='available',checking=u.Phase==='checking';
+ const id=JSON.stringify(u)+data.Active;if(id===lastUpdate)return;lastUpdate=id;
+ if(transferring(u)){
+  const t=u.Transfer,percent=Math.min(100,Math.max(0,u.Percent)),done=u.Phase==='installing';
+  const label=done?'Установка обновления':percent===100?'Файлы проверены':t.File?'Загрузка обновления':'Проверка выпуска';
+  $('updatePanel').innerHTML='<div class="loadbox"><div class="flex"><h3 class="grow">'+label+'</h3><strong>'+percent+'%</strong></div><div class="progress" role="progressbar" aria-label="Загрузка" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><b style="width:'+percent+'%"></b></div><div class="flex mono"><span class="grow">'+esc(done?'Установка':percent===100?'Подготовка установки':t.File||'SquadPort '+plan.Version)+'</span><span>'+size(t.Received)+' из '+size(t.Total)+'</span></div></div><p>После проверки файлов подтвердите установку в Windows. Окно закроется и откроется автоматически, когда обновление завершится.</p>';
+  $('ma').innerHTML=upBtn('close','Скрыть');
+  return
+ }
+ const info=ready?plan:u.Current;
+ let text=ready?'Доступна '+info.Version:'SquadPort '+info.Version;
+ let caption=ready?'Установлена '+u.Current.Version:checking?'Проверяем обновления…':u.Phase==='current'?'Установлена актуальная версия':u.Phase==='unpublished'?'Пока нет доступных выпусков':u.Phase==='error'?(plan.Newer?'Обновление прервано':'Проверка не удалась'):u.Phase==='installing'?'Установка обновления…':'Установленная версия';
+ let body='<div class="summary"><div class="symbol">'+icon(ready?'download':'refresh')+'</div><div><h3>'+esc(text)+'</h3><small>'+esc(caption)+'</small></div></div>';
+ body+='<h3>Что нового</h3><ul>'+info.Notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+ if(ready){
+  const files=plan.Files||[];
+  body+='<h3>Будет загружено · '+size(plan.Total)+'</h3><div class="changes">'+files.map(f=>'<div class="change"><span>'+esc(f.Name)+'</span><span>'+size(f.Size)+'</span></div>').join('')+'</div>';
+  if(!files.length)body+='<p>Обновятся только сведения о версии.</p>';
+  if(data.Active)body+='<p class="warn">Для установки отключитесь от комнаты.</p>';
+ }
+ if(u.Phase==='error')body+='<p class="warn">'+esc(u.Message)+'</p>';
+ body+='<button type="button" class="switchRow" data-a="automatic" role="switch" aria-checked="'+(u.Automatic?'true':'false')+'"><span>Проверять при запуске</span><i aria-hidden="true"></i></button>';
+ $('updatePanel').innerHTML=body;
+ $('ma').innerHTML=upBtn('close','Закрыть')+(ready&&!data.Active?upBtn('approve','Обновить','btn primary'):checking?'':upBtn('again','Проверить снова','btn primary'));
+}
+function optionsPanel(){
+ const d=data.Desktop;
+ const option=(id,on,title,help)=>'<button type="button" class="switchRow" data-a="'+id+'" role="switch" aria-checked="'+on+'"><span>'+title+'<small>'+help+'</small></span><i aria-hidden="true"></i></button>';
+ const tray=d.Tray?'Сверните окно кнопкой «−», чтобы оставить комнату активной. Нажмите значок в трее, чтобы вернуться. Для выхода нажмите «×» или выберите «Выйти из SquadPort» в меню значка.':'Значок в трее недоступен. Окно свернётся на панель задач.';
+ openForm('options','Параметры приложения','<div class="appOptions">'+option('startup',d.Startup,'Запускать вместе с Windows',d.Tray?'При входе в систему запускать в трее.':'Открывать при входе в систему.')+option('notify',d.Notify,'Уведомления об участниках','Сообщать о подключении и выходе из комнаты.')+option('automatic',data.Updates.Automatic,'Проверять обновления','Проверять новые версии при запуске.')+'<div class="callout">'+tray+'</div></div>')
+}
+function aboutApp(){
+ const logo=document.querySelector('.brand svg').outerHTML;
+ const item=(id,i,label,cls='')=>'<button type="button" class="'+cls+'" data-a="'+id+'">'+icon(i)+label+icon('external')+'</button>';
+ openForm('aboutApp','О программе','<div class="logoBox">'+logo+'<div><h3>SquadPort</h3><small>Версия '+esc(data.Updates.Current.Version)+' · Бета · Windows x64</small></div></div><p>Создавайте игровые комнаты и играйте с друзьями по локальной сети через интернет.</p><div class="aboutLinks">'+item('project','nodes','Проект на GitHub')+item('donate','heart','Поддержать проект','donateLink')+'</div><p class="nethint">Сетевой модуль EasyTier 2.7.2 · Интерфейс WebView2</p>')
+}
+function show(action){
+ if(action==='options')optionsPanel();
+ if(action==='aboutApp')aboutApp();
+ if(action==='rename'){openForm(action,'Переименовать комнату',input('Новое название','Название комнаты',current().Name)+'<p class="nethint">Название изменится у вас и в новых приглашениях. Старые коды останутся действительными.</p>','Сохранить');$('field').select()}
+ if(action==='create')openForm(action,'Новая комната',input('Название','Например, Вечерний кооп')+trust+saveNote,'Создать');
+ if(action==='join')openForm(action,'Войти по коду','<label for="field">Код приглашения</label><textarea class="mono" id="field" placeholder="SP1-…" rows="3" required maxlength="230" spellcheck="false"></textarea>'+trust+saveNote,'Добавить комнату');
+ if(action==='settings')settings();
+ if(action==='remove')openForm(action,'Забыть комнату?','<p>«'+esc(current().Name)+'» будет удалена только с этого компьютера. Чтобы вернуться, потребуется код. Другие игроки сохранят доступ.</p>','Забыть');
+ if(action==='help')openForm(action,'Как играть вместе','<div class="help"><h3>1. Соберите комнату</h3><p>Создайте комнату, нажмите «Пригласить» и отправьте код лично друзьям. Любой, у кого есть код, может войти. Если код стал публичным, создайте новую комнату.</p><h3>2. Подключитесь</h3><p>Друзья выбирают «Войти по коду». Затем каждый открывает комнату и нажимает «Подключиться». Для виртуального адаптера нужны права администратора. Дождитесь появления IP друзей в списке.</p><h3>3. Запустите LAN-сервер</h3><p>Хозяин открывает мир для локальной игры. Друзья заходят по его виртуальному IPv4 и порту из игры. Автопоиск работает не во всех играх. Проверьте разрешение для самой игры в брандмауэре Windows.</p><h3>Если нет связи</h3><p>В разделе «Профиль и сеть» выберите «Проверить связь». В режиме «Авто» у вас и друзей должен быть доступен хотя бы один общий узел. Можно вручную указать одинаковый адрес EasyTier на всех ПК. Закрытие окна завершает сеанс.</p><h3>Конфиденциальность</h3><p>Сеть использует EasyTier. Общий узел помогает участникам найти друг друга и может передавать трафик. Узлу и участникам могут быть видны сетевые адреса. Обычный интернет-трафик через комнату не направляется.</p><div class="version muted">SquadPort '+esc(data.Updates.Current.Version)+' beta · EasyTier 2.7.2 · Windows x64</div></div>');
+}
+async function copyText(text){
+ if(!text)return;
+ let copied=false;
+ try{await navigator.clipboard.writeText(text);copied=true}catch{}
+ if(!copied){
+  const field=document.createElement('textarea');field.style.cssText='position:fixed;left:2px;top:2px;opacity:0';field.value=text;(dialog.open?dialog:document.body).append(field);field.focus();field.select();
+  try{copied=document.execCommand('copy')}catch{}field.remove();
+ }
+ if(!copied){
+  if(!$('field'))openForm('manualcopy','Скопировать IP','<input id="field" class="mono" readonly value="'+esc(text)+'">');
+  $('field').select();throw Error('Нажмите Ctrl+C для копирования выделенного текста.')
+ }
+ toast('Скопировано в буфер обмена');
+}
+async function run(fn){
+ if(busy)return;busy=true;$('msg').textContent='';
+ try{await fn()}catch(err){const m=String(err?.message||err);if(dialog.open)$('msg').textContent=m;else toast(m)}finally{busy=false}
+}
+$('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ if(mode==='manualcopy'){close();return}
+ if(mode==='approve'){await call('install',approval);openUpdates();schedulePoll(60);return}
+ if(mode==='rename'){await call('rename',selected,$('field').value);close();toast('Название сохранено');return}
+ if(mode==='invite'){await copyText(secret);close();return}
+ const a=mode,v=$('field')?.value||'',n=a==='settings'?chosen():'';
+ if(a==='settings'&&data.Active)return;
+ if(a==='settings'&&$('route').value==='custom'&&(!n||n==='auto'))throw Error('Введите адрес и порт узла.');
+ await call(a,a==='remove'?selected:v,n);close();
+ if(a==='settings')toast('Настройки сохранены');
+ if(a==='join'||a==='create')toast('Комната сохранена');
+})};
+dialog.oncancel=e=>{e.preventDefault();close()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;e.preventDefault();
+ const a=b.dataset.a;
+ run(async()=>{
+  if(a==='home'||a==='room'||a==='active'){selected=a==='active'?data.Active:(b.dataset.id||'');paint();$('scroller').scrollTop=0;return}
+  if(a==='close'){close();return}
+  if(a==='sidebar'){await call('sidebar',data.Desktop.Compact?'full':'compact');return}
+  if(a==='later'){dismissedVersion=data.Updates.Plan.Version;releaseBar(data.Updates);$('checkBtn').focus({preventScroll:true});return}
+  if(a==='dismiss'){await call('dismiss');return}
+  if(a==='updates'||a==='about'){
+    if(a==='updates'&&!(data.Updates.Phase==='error'&&data.Updates.Plan.Newer)&&!['checking','available','downloading','installing'].includes(data.Updates.Phase))await call('updates');
+    openUpdates();return
+  }
+  if(a==='donate'||a==='project'){await call('open',a);return}
+  if(a==='startup'||a==='notify'){
+    const enabled=a==='startup'?data.Desktop.Startup:data.Desktop.Notify;
+    const r=await call(a,enabled?'off':'on');
+    b.setAttribute('aria-checked',String(a==='startup'?r.Desktop.Startup:r.Desktop.Notify));return
+  }
+  if(a==='again'){await call('updates');return}
+  if(a==='automatic'){
+   await call('autoUpdate',data.Updates.Automatic?'off':'on');
+   if(dialog.open&&mode==='options')b.setAttribute('aria-checked',String(data.Updates.Automatic));
+   if(dialog.open && mode==='updates')document.querySelector('[data-a="automatic"]')?.focus({preventScroll:true});
+   return
+  }
+  if(a==='approve'){
+    const p=data.Updates.Plan;approval=p.Digest;
+    openForm('approve','Установить '+esc(p.Version)+'?','<div class="upd"><p>SquadPort скачает и проверит файлы. Подтвердите установку в Windows. Приложение само закроется и откроется после обновления.</p><p>Загрузка · '+size(p.Total)+'</p><p class="small">Перед заменой программа проверит подпись выпуска и каждый загруженный файл.</p></div>','Установить');
+    return
+  }
+  if(a==='check'){showResults=true;await call('check',chosen());if(dialog.open&&mode==='settings')showChecks();return}
+  if(a==='connect'||a==='stop'){await call(a,selected);return}
+  if(a==='invite'){
+    const r=await call(a,selected);secret=r.Code;
+    openForm(a,'Пригласить друзей','<p>Код для комнаты «'+esc(current().Name)+'»</p><label for="field">Код приглашения</label><textarea id="field" class="mono" rows="3" readonly spellcheck="false">'+esc(secret)+'</textarea><div class="callout">Код даёт доступ к сети. Отправьте его только тем, кому доверяете.</div>','Скопировать код');return
+  }
+  if(a==='copyip'||a==='copyself'){await copyText(b.dataset.ip||data.Live.IP);return}
+  show(a);
+ });
+});
+for(const k of ['dragover','drop'])document.addEventListener(k,e=>e.preventDefault());
+document.querySelectorAll('[data-i]').forEach(x=>x.innerHTML=icon(x.dataset.i));
+for(const [id,glyph,label] of [['home','home','Обзор'],['joinNav','join','Войти по коду'],['helpNav','help','Как играть'],['optionsNav','gear','Параметры'],['donate','heart','Поддержать проект']]){
+ const nav=$(id);
+ nav.title=label;
+ nav.setAttribute('aria-label',label);
+ nav.innerHTML=icon(glyph)+'<span class="navText">'+label+'</span>';
+}
+$('aboutApp').innerHTML=icon('info')+'О программе';
+let pollTimer;
+function schedulePoll(ms){clearTimeout(pollTimer);pollTimer=setTimeout(poll,ms)}
+async function poll(){await refresh();schedulePoll(data&&transferring(data.Updates)?120:1100)}
+poll();
+})();
+</script></body></html>

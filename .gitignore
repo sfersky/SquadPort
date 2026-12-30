@@ -1,0 +1,17 @@
+/dist/
+/check_linux.go
+*.syso
+*.exe
+*.zip
+*.seed
+*.key
+*.pem
+.squadport-signing/
+rooms.dat
+publisher.txt
+channel.txt
+notes.txt
+repository.txt
+tag.txt
+release-v*/
+preparing-*/

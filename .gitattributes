@@ -1,0 +1,7 @@
+*.cmd text eol=crlf
+*.txt text eol=crlf
+*.html text eol=lf
+*.json text eol=lf
+*.go text eol=lf
+*.ico binary
+*.bmp binary
