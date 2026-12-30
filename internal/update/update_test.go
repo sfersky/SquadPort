@@ -47,7 +47,7 @@ func initLab(t *testing.T) *lab {
 		for _, n := range Names {
 			put(t, dir, n, "same "+n)
 		}
-		b, _ := json.Marshal(Info{[]string{"0.1.0.1", "0.1.0.2"}[i], []string{"Описание"}})
+		b, _ := json.Marshal(Info{Version: []string{"0.1.0.1", "0.1.0.2"}[i], Notes: []string{"Описание"}})
 		put(t, dir, Marker, string(b))
 	}
 	put(t, f.next, "ui.html", "a newer UI")

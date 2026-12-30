@@ -101,4 +101,15 @@ func TestConsecutiveReleases(t *testing.T) {
 			t.Fatal(plan, e)
 		}
 	}
+
+	write(update.Marker, `{"Version":"0.1.1.0","Preview":"rc.1","Notes":["Тест"],"NotesEN":["Test"]}`)
+	if e := makeRelease(dir, repo, expected); e != nil {
+		t.Fatal(e)
+	}
+	if read("tag.txt") != "v0.1.1-rc.1" || !strings.Contains(read("notes.txt"), "Test") {
+		t.Fatal("preview metadata")
+	}
+	if _, e := os.Stat(filepath.Join(dir, "release-v0.1.1-rc.1", update.Manifest)); e != nil {
+		t.Fatal(e)
+	}
 }

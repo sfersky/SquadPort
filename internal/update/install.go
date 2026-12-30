@@ -59,7 +59,7 @@ func ApplyProgress(ctx context.Context, dir string, s Source, approved string, g
 	} else if pin != s.Link() {
 		return errors.New("Издатель изменился.")
 	}
-	b, _ := json.MarshalIndent(Info{p.Version, p.Notes}, "", "  ")
+	b, _ := json.MarshalIndent(p.Info(), "", "  ")
 	if e = stage(Marker, b); e != nil {
 		return e
 	}

@@ -28,6 +28,8 @@ var digest = regexp.MustCompile("^[a-f0-9]{64}$")
 type Info struct {
 	Version string
 	Notes   []string
+	NotesEN []string `json:",omitempty"`
+	Preview string   `json:",omitempty"`
 }
 type File struct {
 	Name   string
@@ -47,6 +49,8 @@ type Envelope struct {
 type Plan struct {
 	Version string
 	Notes   []string
+	NotesEN []string `json:",omitempty"`
+	Preview string   `json:",omitempty"`
 	Files   []File
 	Total   int64
 	Digest  string
@@ -85,10 +89,10 @@ func Version(v string) (uint64, error) {
 }
 func (i Info) Valid() bool {
 	_, e := Version(i.Version)
-	if e != nil || len(i.Notes) == 0 || len(i.Notes) > 20 {
+	if e != nil || len(i.Notes) == 0 || len(i.Notes) > 20 || len(i.NotesEN) > 20 || i.Preview != "" && !previewPattern.MatchString(i.Preview) {
 		return false
 	}
-	for _, line := range i.Notes {
+	for _, line := range append(append([]string{}, i.Notes...), i.NotesEN...) {
 		if strings.TrimSpace(line) == "" || len(line) > 1200 {
 			return false
 		}
@@ -189,10 +193,8 @@ func Compare(dir string, s Source, b []byte) (Plan, error) {
 	if e != nil {
 		return p, e
 	}
-	old, _ := Version(local.Version)
-	next, _ := Version(m.Release.Version)
-	p = Plan{Version: m.Release.Version, Notes: m.Release.Notes, Digest: Hash(b), Newer: next > old}
-	if next <= old {
+	p = Plan{Version: m.Release.Version, Notes: m.Release.Notes, NotesEN: m.Release.NotesEN, Preview: m.Release.Preview, Digest: Hash(b), Newer: m.Release.NewerThan(local)}
+	if !p.Newer {
 		return p, nil
 	}
 	for _, file := range m.Files {

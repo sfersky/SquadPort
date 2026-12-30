@@ -24,12 +24,14 @@ const prefix = "SP1-"
 
 type room struct{ Name, Key string }
 type prefs struct {
-	Channel      string
-	NoAutoUpdate bool
-	Muted        bool
-	Compact      bool
-	Nick, Node   string
-	Rooms        []room
+	Language           string
+	NoMotion, Previews bool
+	Channel            string
+	NoAutoUpdate       bool
+	Muted              bool
+	Compact            bool
+	Nick, Node         string
+	Rooms              []room
 }
 type request struct{ Op, Value, Other string }
 type session struct{ Key, Nick, Node string }
@@ -185,11 +187,30 @@ func (c *client) snapshot() view {
 	for _, r := range c.data.Rooms {
 		v.Rooms = append(v.Rooms, tile{r.id(), r.Name})
 	}
+	if v.Desktop.English {
+		v.Live.Problem = messageEN(v.Live.Problem)
+		v.Updates.Message = messageEN(v.Updates.Message)
+	}
+	v.Live.Peers = append([]peer(nil), v.Live.Peers...)
+	for i := range v.Live.Peers {
+		p := &v.Live.Peers[i]
+		if p.Name == "" {
+			p.Name = memberName(v.Desktop.English)
+		}
+		if v.Desktop.English {
+			p.Mode = messageEN(p.Mode)
+		}
+	}
 	return v
 }
-func (c *client) action(q request) (view, error) {
+func (c *client) action(q request) (resultView view, resultErr error) {
 	c.Lock()
 	defer c.Unlock()
+	defer func() {
+		if resultErr != nil && c.english() {
+			resultErr = errors.New(messageEN(resultErr.Error()))
+		}
+	}()
 	fail := func(msg string) (view, error) { return view{}, errors.New(msg) }
 	v := strings.TrimSpace(q.Value)
 	var focus, code string
@@ -206,6 +227,29 @@ func (c *client) action(q request) (view, error) {
 	case "startup":
 		if err := c.setStartup(v); err != nil {
 			return view{}, err
+		}
+	case "language":
+		if v != "auto" && v != "ru" && v != "en" {
+			return fail("Проверьте параметры приложения.")
+		}
+		if v == "auto" {
+			v = ""
+		}
+		p.Language = v
+		mutate = p.Language != c.data.Language
+	case "motion", "previews":
+		if v != "on" && v != "off" {
+			return fail("Проверьте параметры приложения.")
+		}
+		if q.Op == "motion" {
+			p.NoMotion = v == "off"
+			mutate = p.NoMotion != c.data.NoMotion
+		} else {
+			if c.up.status.Phase == "installing" || c.up.status.Phase == "downloading" {
+				return fail("Дождитесь окончания обновления.")
+			}
+			p.Previews = v == "on"
+			mutate = p.Previews != c.data.Previews
 		}
 	case "sidebar":
 		if v != "compact" && v != "full" {
@@ -364,13 +408,22 @@ func (c *client) action(q request) (view, error) {
 			return fail("Профиль не сохранён. Проверьте доступ к папке приложения.")
 		}
 	}
+	if mutate && q.Op == "language" {
+		c.notice = ""
+		if c.os.languageChanged != nil {
+			c.os.languageChanged(c.english())
+		}
+	}
+	if mutate && q.Op == "previews" {
+		c.switchChannel()
+	}
 	result := c.snapshot()
 	result.Selected = focus
 	result.Code = code
 	return result, nil
 }
 func openClient(path string, seal, unseal func([]byte) ([]byte, error)) (*client, error) {
-	c := &client{path: path, seal: seal, data: prefs{Nick: "Игрок-" + gen(2), Node: defaultNode}, live: state{Phase: "off"}}
+	c := &client{path: path, seal: seal, data: prefs{Nick: native("Игрок-") + gen(2), Node: defaultNode}, live: state{Phase: "off"}}
 	b, e := os.ReadFile(path)
 	if os.IsNotExist(e) {
 		return c, c.save(c.data)

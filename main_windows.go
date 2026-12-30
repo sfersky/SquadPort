@@ -15,7 +15,7 @@ import (
 )
 
 func wide(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
-func warn(s string)         { windows.MessageBox(0, wide(s), wide("SquadPort"), 0x30) }
+func warn(s string)         { windows.MessageBox(0, wide(native(s)), wide("SquadPort"), 0x30) }
 func crypt(b []byte, seal bool) ([]byte, error) {
 	if len(b) == 0 || len(b) > 1<<20 {
 		return nil, errors.New("invalid data")
@@ -36,6 +36,9 @@ func crypt(b []byte, seal bool) ([]byte, error) {
 }
 func main() {
 	runtime.LockOSThread()
+	lang, _, _ := windows.NewLazySystemDLL("kernel32.dll").NewProc("GetUserDefaultUILanguage").Call()
+	systemEnglish := lang != 0 && lang&0x3ff != 0x19
+	nativeEnglish.Store(systemEnglish)
 	if windows.SetDefaultDllDirectories(windows.LOAD_LIBRARY_SEARCH_DEFAULT_DIRS) != nil {
 		warn("Не удалось настроить загрузку компонентов Windows.")
 		return
@@ -80,7 +83,7 @@ func main() {
 		}
 	}()
 	if v, e := webviewloader.GetInstalledVersion(); e != nil || v == "" {
-		pick, _ := windows.MessageBox(0, wide("Для интерфейса нужен Microsoft Edge WebView2 Runtime. Открыть страницу загрузки Microsoft?"), wide("SquadPort"), 0x24)
+		pick, _ := windows.MessageBox(0, wide(native("Для интерфейса нужен Microsoft Edge WebView2 Runtime. Открыть страницу загрузки Microsoft?")), wide("SquadPort"), 0x24)
 		if pick == 6 {
 			windows.ShellExecute(0, wide("open"), wide("https://developer.microsoft.com/microsoft-edge/webview2/"), nil, nil, 1)
 		}
@@ -101,6 +104,8 @@ func main() {
 		warn("Не удалось загрузить комнаты из профиля Windows. Сохраните резервную копию файла rooms.dat и проверьте доступ к " + root)
 		return
 	}
+	app.os.systemEnglish = systemEnglish
+	nativeEnglish.Store(app.english())
 	page, err := os.ReadFile(filepath.Join(dir, "ui.html"))
 	if err != nil || len(page) > 1<<20 || !strings.Contains(string(page), "__CAPABILITY__") {
 		warn("Не удалось прочитать интерфейс. Повторите установку SquadPort.")
@@ -132,6 +137,15 @@ func main() {
 	tray := installTray(hwnd)
 	defer tray.close()
 	app.os = desktop{
+		systemEnglish: systemEnglish, languageChanged: func(en bool) {
+			nativeEnglish.Store(en)
+			w.Dispatch(func() {
+				copyText(tray.icon.Tip[:], native("SquadPort · Открыть окно"))
+				if tray.active {
+					tray.send(1, &tray.icon)
+				}
+			})
+		},
 		startup: startupEnabled(exe), tray: tray.active, updated: len(os.Args) == 2 && os.Args[1] == "--updated",
 		setStartup: func(on bool) error { return changeStartup(exe, on) },
 		open: func(url string) error {

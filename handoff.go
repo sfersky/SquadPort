@@ -29,11 +29,11 @@ func (a *client) transferError(err error) {
 
 // Called under the client lock. No network request or UAC prompt holds it.
 func (a *client) downloadUpdate(s update.Source, digest string, ready func(update.Bundle)) error {
-	dir, get := a.up.dir, a.up.fetch
+	dir, get, target := a.up.dir, a.up.fetch, a.up.status.Plan.Info()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 		defer cancel()
-		b, err := update.Download(ctx, dir, s, digest, get, func(p update.Progress) error {
+		b, err := update.DownloadPlan(ctx, dir, s, digest, target, get, func(p update.Progress) error {
 			a.Lock()
 			defer a.Unlock()
 			a.up.status.Transfer = p
@@ -136,7 +136,7 @@ func checkInstalled(dir string, s update.Source, raw []byte, version string) err
 		return transferBroken
 	}
 	info, e := update.Installed(dir)
-	if e != nil || info.Version != version {
+	if e != nil || info.Version != version || info.Preview != inv.Release.Preview {
 		return transferBroken
 	}
 	pin, e := update.Trusted(dir)

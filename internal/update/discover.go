@@ -46,5 +46,8 @@ func Discover(ctx context.Context, dir, previous, key string, get Fetcher) (Plan
 	if err != nil {
 		return Plan{}, Source{}, err
 	}
+	if plan.Preview != "" {
+		return Plan{}, Source{}, errMismatch
+	}
 	return plan, source, nil
 }

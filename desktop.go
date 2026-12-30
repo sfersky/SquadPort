@@ -22,12 +22,16 @@ func linkFor(id string) string {
 }
 
 type desktop struct {
+	systemEnglish          bool
+	languageChanged        func(bool)
 	startup, tray, updated bool
 	setStartup             func(bool) error
 	open                   func(string) error
 	notify                 func(string, string)
 }
 type desktopView struct {
+	Language                                string
+	English, Previews, Motion               bool
 	Startup, Notify, Tray, Compact, Updated bool
 	Notice                                  string
 	Serial                                  int
@@ -37,7 +41,7 @@ type membership struct {
 	missing map[string]bool
 }
 
-func (m *membership) observe(s state) string {
+func (m *membership) observe(s state, english bool) string {
 	if s.IP == "" || (s.Phase != "ready" && s.Phase != "waiting") {
 		return ""
 	}
@@ -82,6 +86,11 @@ func (m *membership) observe(s state) string {
 		if len(names) == 0 {
 			continue
 		}
+		for j, name := range names {
+			if name == "" {
+				names[j] = memberName(english)
+			}
+		}
 		sort.Strings(names)
 		label := []string{"В комнате", "Вышли из комнаты"}[i]
 		if len(names) == 1 {
@@ -91,16 +100,21 @@ func (m *membership) observe(s state) string {
 				label = "Отключение"
 			}
 		}
+		more := "%s и ещё %d"
+		if english {
+			label = messageEN(label)
+			more = messageEN(more)
+		}
 		text := strings.Join(names, ", ")
 		if len(names) > 3 {
-			text = fmt.Sprintf("%s и ещё %d", strings.Join(names[:2], ", "), len(names)-2)
+			text = fmt.Sprintf(more, strings.Join(names[:2], ", "), len(names)-2)
 		}
 		notes = append(notes, label+" · "+text)
 	}
 	return strings.Join(notes, "  /  ")
 }
 func (c *client) observe(s state) {
-	change := c.members.observe(s)
+	change := c.members.observe(s, c.english())
 	if change == "" || c.data.Muted {
 		return
 	}
@@ -112,7 +126,7 @@ func (c *client) observe(s state) {
 	}
 }
 func (c *client) desktopView() desktopView {
-	return desktopView{Updated: c.os.updated, Compact: c.data.Compact, Startup: c.os.startup, Tray: c.os.tray, Notify: !c.data.Muted, Serial: c.serial, Notice: c.notice}
+	return desktopView{English: c.english(), Language: c.data.Language, Motion: !c.data.NoMotion, Previews: c.data.Previews, Updated: c.os.updated, Compact: c.data.Compact, Startup: c.os.startup, Tray: c.os.tray, Notify: !c.data.Muted, Serial: c.serial, Notice: c.notice}
 }
 func (c *client) setStartup(value string) error {
 	if (value != "on" && value != "off") || c.os.setStartup == nil {

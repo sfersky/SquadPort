@@ -15,10 +15,20 @@ type Bundle struct {
 }
 
 func Download(ctx context.Context, dir string, s Source, approved string, get Fetcher, report func(Progress) error) (Bundle, error) {
+	return DownloadPlan(ctx, dir, s, approved, Info{}, get, report)
+}
+func DownloadPlan(ctx context.Context, dir string, s Source, approved string, target Info, get Fetcher, report func(Progress) error) (Bundle, error) {
 	if _, err := Parse(s.Link()); err != nil || s.Repo != Repository {
 		return Bundle{}, errors.New("Неверный источник обновлений.")
 	}
-	raw, err := get(ctx, Latest, 65536)
+	address := Latest
+	if target.Preview != "" {
+		if !target.Valid() {
+			return Bundle{}, errMismatch
+		}
+		address = assetBase + target.Tag() + "/" + Manifest
+	}
+	raw, err := get(ctx, address, 65536)
 	if err != nil {
 		return Bundle{}, err
 	}
@@ -26,7 +36,7 @@ func Download(ctx context.Context, dir string, s Source, approved string, get Fe
 	if err != nil {
 		return Bundle{}, err
 	}
-	if !p.Newer || p.Digest != approved {
+	if !p.Newer || p.Digest != approved || p.Preview != target.Preview || (target.Version != "" && target.Version != p.Version) {
 		return Bundle{}, errors.New("Выпуск изменился. Проверьте обновления ещё раз.")
 	}
 	b := Bundle{Raw: raw, Plan: p, Files: make(map[string][]byte)}
@@ -57,7 +67,7 @@ func receiveAssets(ctx context.Context, s Source, p Plan, get Fetcher, report fu
 				progressErr = report(msg)
 			}
 		})
-		b, e := get(track, "https://github.com/"+s.Repo+"/releases/download/v"+p.Version+"/"+f.Name, f.Size)
+		b, e := get(track, "https://github.com/"+s.Repo+"/releases/download/"+p.Info().Tag()+"/"+f.Name, f.Size)
 		if e != nil {
 			return e
 		}

@@ -27,10 +27,13 @@ type Fetcher func(context.Context, string, int64) ([]byte, error)
 
 func GitHub(ctx context.Context, address string, limit int64) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", address, nil)
-	if err != nil || !allowed(req.URL) {
+	if err != nil || (address != ReleaseList && !allowed(req.URL)) {
 		return nil, errors.New("Неверный адрес GitHub.")
 	}
 	req.Header.Set("User-Agent", "SquadPort-Update/1")
+	if address == ReleaseList {
+		req.Header.Set("Accept", "application/vnd.github+json")
+	}
 	req.Header.Set("Cache-Control", "no-cache")
 	r, e := client.Do(req)
 	if e != nil {

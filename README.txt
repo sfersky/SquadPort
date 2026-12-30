@@ -1,10 +1,25 @@
-﻿SquadPort 0.1.0.4 beta   •   Windows 10 и 11 x64
+﻿SquadPort 0.1.0.5   •   Windows 10 и 11 x64
+English quick start at the end of this file.
 
 SquadPort создаёт виртуальную локальную сеть для игры с друзьями.
 Эта версия рассчитана на игры, в которых сервер можно открыть по IPv4 и порту.
 Встроенной регистрации, публичного каталога или отдельного игрового сервера нет.
 
-НОВОЕ В 0.1.0.4
+НОВОЕ В 0.1.0.5
+
+• В «Параметрах» выберите язык интерфейса. Режим «Как в Windows» выбирает
+  русский для русскоязычной системы и английский для остальных языков.
+  Язык можно поменять сразу, даже во время игры. Имена и коды сохраняются.
+• Переключатель «Анимации» управляет плавным переходом между разделами,
+  поворотом стрелки меню, появлением окон и уведомлений. Учитывается
+  и системное предпочтение по уменьшению движения.
+• «Получать тестовые версии» по умолчанию выключено. Включите этот пункт,
+  чтобы проверять также выпуски Beta и RC. В них возможны ошибки.
+  При смене режима клиент сразу проверит доступные версии. Для установки
+  потребуется подтверждение. Отключение тестовых выпусков после установки
+  RC вернёт вас к стабильным обновлениям без отката на старую версию.
+
+МЕНЮ И ОБНОВЛЕНИЯ
 
 • Стрелка справа от логотипа сворачивает и разворачивает меню. Наведите
   указатель на значок, чтобы увидеть название. Выбор сохраняется на этом ПК.
@@ -36,13 +51,12 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 ПЕРЕХОД С ПРЕДЫДУЩИХ ВЕРСИЙ
 
-После публикации выпуска 0.1.0.4 в версии 0.1.0.3 нажмите «Проверить
-обновления». Этот переход выполнит прежняя версия. После установки один раз
-откройте SquadPort через меню «Пуск». Новая плашка и автоматический перезапуск
-понадобятся при выходе следующей версии.
+В версии 0.1.0.4 нажмите «Проверить обновления» после публикации 0.1.0.5.
+Подтвердите установку после выхода из комнаты. Приложение откроется само.
+При переходе с 0.1.0.3 может понадобиться запуск через меню «Пуск».
 
 Для ручной установки закройте SquadPort и установите новую версию поверх
-старой. Для перехода с промежуточной сборки 0.1.1 нужен полный установщик.
+старой.
 Мастер проверит ранее установленные файлы движка. Если их контрольные
 суммы совпадут, повторная загрузка не потребуется. Комнаты, имя игрока
 и приглашения сохраняются. Устаревший стандартный адрес при первом запуске
@@ -50,8 +64,8 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 УСТАНОВКА
 
-1. На каждом компьютере запустите SquadPort-Setup-0.1.0.4-x64.exe.
-   Это тестовая сборка без цифровой подписи издателя.
+1. На каждом компьютере запустите SquadPort-Setup-0.1.0.5-x64.exe.
+   Выберите язык мастера. Установщик не подписан через Authenticode.
 2. Мастер устанавливает файлы в Program Files\SquadPort. Нужны права администратора.
    Он получает оригинальный архив EasyTier 2.7.2 с GitHub (около 41 МБ),
    сверяет SHA-256 архива и четырёх нужных файлов и распаковывает только их.
@@ -72,7 +86,8 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 1. Для проверки требуется интернет и доступ к публичным выпускам проекта
    https://github.com/sfersky/SquadPort/releases
-   Приложение запрашивает только описание выпуска. Имена игроков, адреса
+   Приложение запрашивает описание выпуска, а в тестовом режиме ещё
+   и список выпусков с GitHub. Имена игроков, адреса
    узлов, комнаты и приглашения в этот запрос не включаются. Если сервер
    недоступен, можно продолжать пользоваться комнатами.
 2. Нажмите на плашке «Обновить» или кнопку внизу. Вы увидите изменения,
@@ -158,3 +173,54 @@ SquadPort создаёт виртуальную локальную сеть дл
 компоненты Windows, среду WebView2 и общие драйверы.
 
 Сведения о компонентах и лицензиях приведены в NOTICES.txt.
+
+ENGLISH QUICK START
+
+SquadPort 0.1.0.5 runs on Windows 10 and 11 x64. Launch the setup program,
+choose English and approve the Windows prompt. The installer checks the
+EasyTier 2.7.2 files. On first install it needs the official archive from
+GitHub (about 41 MB). You can also put the original, unmodified archive
+next to Setup. Its URL and SHA-256 are listed in the installation section.
+The installer does not have an Authenticode signature.
+
+1. Open SquadPort from Start. Install Microsoft Edge WebView2 Runtime if
+   requested. Select Settings to choose English, Russian or Match Windows.
+   Match Windows selects Russian on Russian systems and English elsewhere.
+2. Select Create room, then Invite. Share your code privately. Your friends
+   select Join by code. Everyone opens the same room and clicks Connect.
+   Windows will request permission for the virtual adapter. Wait for the
+   virtual addresses to appear.
+3. Start a LAN game. Friends join with the host's virtual IPv4 and game port.
+   If a game does not appear automatically, try joining by address. Allow
+   only the game or its required port through Windows Firewall.
+4. Minimize to stay connected. Click the tray icon to return. Closing the
+   window disconnects the session. In Settings you can enable startup with
+   Windows and manage notifications, updates and animations.
+
+Troubleshooting and privacy
+
+Open Profile and network and select Test connection. Auto mode uses two
+third-party community nodes. Everyone needs at least one reachable node
+in common. You can set the same manual EasyTier address on each PC.
+The TCP test checks reachability. It cannot guarantee a successful session.
+A shared node may relay traffic. Node operators and peers may see network
+addresses. Regular internet traffic does not pass through the room.
+
+Anyone with a code can join the room and may reach exposed network services
+on your PC. Only invite trusted players. If a code leaks, create a new room.
+Renaming or forgetting a room locally does not invalidate existing invitations.
+
+Updates
+
+Click the version in the bottom right for release notes. Check for updates
+works without a GitHub account. Preview releases are off by default. If you
+enable them, SquadPort also checks the public GitHub releases list for beta
+and RC builds. Turning off previews waits for the next stable release without
+downgrading. Disconnect before installing. The app verifies the signed
+manifest and downloads changed files. Confirm the Windows prompt after
+verification. SquadPort will close and restart automatically.
+
+Remove SquadPort in Windows Settings. Rooms and preferences remain protected
+by Windows DPAPI in your Windows profile. The profile and WebView2 cache
+remain under %LOCALAPPDATA%\SquadPort. Keep your invitation codes before
+resetting the profile. See NOTICES.txt for third-party components.

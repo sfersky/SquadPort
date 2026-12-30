@@ -65,7 +65,7 @@ func parsePeers(data []byte, subnet string) (state, error) {
 			continue
 		}
 		if !validName(p.Host, 32) {
-			p.Host = "Участник"
+			p.Host = "" // The desktop supplies a localized fallback.
 		}
 		mode := "Через узел"
 		if strings.EqualFold(p.Cost, "p2p") {

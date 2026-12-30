@@ -70,7 +70,7 @@ func TestFinishWindow(t *testing.T) {
 }
 
 func TestLocalUpdateHandoff(t *testing.T) {
-	for _, mode := range []string{"success", "cancel", "wrongAsset", "wrongPublisher", "postInstallChange", "downloadFailed", "noExitAck", "wrongVersion", "metadataOnly"} {
+	for _, mode := range []string{"success", "preview", "cancel", "wrongAsset", "wrongPublisher", "postInstallChange", "downloadFailed", "noExitAck", "wrongVersion", "metadataOnly"} {
 		t.Run(mode, func(t *testing.T) {
 			old, next := t.TempDir(), t.TempDir()
 			put := func(dir, n string, b []byte) {
@@ -91,6 +91,13 @@ func TestLocalUpdateHandoff(t *testing.T) {
 					put(dir, n, []byte(n))
 				}
 			}
+			target := update.Info{Version: "0.1.0.5", Notes: []string{"Изменения"}}
+			if mode == "preview" {
+				target.Preview = "rc.1"
+				target.NotesEN = []string{"Changes"}
+				b, _ := json.Marshal(target)
+				put(next, update.Marker, b)
+			}
 			if mode != "metadataOnly" {
 				put(next, "SquadPort.exe", []byte(strings.Repeat("client", 100000)))
 				put(next, "ui.html", []byte("new"))
@@ -100,6 +107,15 @@ func TestLocalUpdateHandoff(t *testing.T) {
 				t.Fatal(e)
 			}
 			get := func(_ context.Context, addr string, limit int64) ([]byte, error) {
+				if mode == "preview" {
+					prefix := "https://github.com/" + update.Repository + "/releases/download/v0.1.0.5-rc.1/"
+					if !strings.HasPrefix(addr, prefix) {
+						t.Fatal(addr)
+					}
+					if addr == prefix+update.Manifest {
+						return raw, nil
+					}
+				}
 				if addr == update.Latest {
 					return raw, nil
 				}
@@ -114,7 +130,7 @@ func TestLocalUpdateHandoff(t *testing.T) {
 			if mode == "wrongVersion" {
 				digest = update.Hash([]byte("previous"))
 			}
-			b, e := update.Download(ctx, old, s, digest, get, func(p update.Progress) error {
+			b, e := update.DownloadPlan(ctx, old, s, digest, target, get, func(p update.Progress) error {
 				if p.Percent() >= 100 {
 					t.Fatal("early success")
 				}
@@ -181,7 +197,7 @@ func TestLocalUpdateHandoff(t *testing.T) {
 			e = finishWindow(complete, func() {}, func() error {
 				started++
 				current, err := update.Installed(old)
-				if err != nil || current.Version != "0.1.0.5" {
+				if err != nil || current.Version != "0.1.0.5" || current.Preview != target.Preview {
 					t.Fatal("premature restart")
 				}
 				return nil

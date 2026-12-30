@@ -45,7 +45,7 @@ func makeRelease(root, repo, expectedKey string) error {
 	if source.Key != expectedKey {
 		return errors.New("Этот ключ не соответствует издателю SquadPort. Проверьте профиль Windows и резервную копию. Выпуск не создан.")
 	}
-	out := filepath.Join(root, "release-v"+info.Version)
+	out := filepath.Join(root, "release-"+info.Tag())
 	if _, err := os.Stat(out); !os.IsNotExist(err) {
 		return errors.New("Папка выпуска уже существует. Проверьте её перед повторной подготовкой.")
 	}
@@ -94,15 +94,24 @@ func makeRelease(root, repo, expectedKey string) error {
 	if e = os.Rename(tmp, out); e != nil {
 		return e
 	}
-	for n, body := range map[string]string{"notes.txt": strings.Join(info.Notes, "\r\n"), "tag.txt": "v" + info.Version} {
+	notes := "- " + strings.Join(info.Notes, "\r\n- ")
+	if len(info.NotesEN) > 0 {
+		notes += "\r\n\r\n### English\r\n\r\n- " + strings.Join(info.NotesEN, "\r\n- ")
+	}
+	for n, body := range map[string]string{"notes.txt": notes, "tag.txt": info.Tag()} {
 		if e = os.WriteFile(filepath.Join(root, n), []byte(body+"\r\n"), 0644); e != nil {
 			return e
 		}
 	}
-	fmt.Println("Готов выпуск v" + info.Version + " для " + repo)
+	fmt.Println("Готов выпуск " + info.Tag() + " для " + repo)
 	fmt.Println("Файлы для GitHub находятся в", out)
 	fmt.Println("Создайте выпуск на https://github.com/" + repo + "/releases/new")
 	fmt.Println("Перетащите туда все файлы из папки выпуска. Подробности в GUIDE.txt.")
+	if info.Preview != "" {
+		fmt.Println("Метка выпуска — Pre-release.")
+	} else {
+		fmt.Println("Метка выпуска — Latest.")
+	}
 	fmt.Println("Личный ключ хранится в", secret)
 	fmt.Println("Сохраните его резервную копию отдельно и никому не отправляйте.")
 	return nil

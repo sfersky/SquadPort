@@ -148,9 +148,9 @@ func (t *systemTray) menu() {
 	}
 	defer user32.NewProc("DestroyMenu").Call(menu)
 	add := user32.NewProc("AppendMenuW")
-	add.Call(menu, 0, 1, uintptr(unsafe.Pointer(wide("Открыть SquadPort"))))
+	add.Call(menu, 0, 1, uintptr(unsafe.Pointer(wide(native("Открыть SquadPort")))))
 	add.Call(menu, 0x800, 0, 0)
-	add.Call(menu, 0, 2, uintptr(unsafe.Pointer(wide("Выйти из SquadPort"))))
+	add.Call(menu, 0, 2, uintptr(unsafe.Pointer(wide(native("Выйти из SquadPort")))))
 	var pt struct{ X, Y int32 }
 	user32.NewProc("GetCursorPos").Call(uintptr(unsafe.Pointer(&pt)))
 	setForeground.Call(t.h)
@@ -204,7 +204,7 @@ func installTray(hwnd windows.Handle) *systemTray {
 		i, _, _ = user32.NewProc("LoadIconW").Call(0, 32512)
 	}
 	t.icon = iconData{Size: uint32(unsafe.Sizeof(iconData{})), Window: t.h, ID: 1, Flags: 7, Message: trayCallback, Icon: i}
-	copyText(t.icon.Tip[:], "SquadPort · Открыть окно")
+	copyText(t.icon.Tip[:], native("SquadPort · Открыть окно"))
 	t.callback = windows.NewCallback(t.proc)
 	add := controls.NewProc("SetWindowSubclass")
 	if add.Find() != nil {
