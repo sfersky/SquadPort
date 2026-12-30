@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <radialGradient id="glow"><stop stop-color="#335636"/><stop offset="1" stop-color="#11161b"/></radialGradient>
+ <linearGradient id="panel" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e0ffa8"/><stop offset="1" stop-color="#87d84d"/></linearGradient>
+ <pattern id="grid" width="66" height="36" patternUnits="userSpaceOnUse"><path d="M0 0L66 36M66 0L0 36" stroke="#93d684" opacity=".14" stroke-width=".7"/></pattern>
+ <g id="slab" stroke-width=".8" stroke-linejoin="round">
+ <path fill="#243d2f" stroke="#6b9953" d="M-41 -1V9Q-41 12 -36 15L-5 32Q0 35 5 32L36 15Q41 12 41 9V-1Z"/>
+ <path fill="#334d3c" stroke="#7ea56c" d="M-38-4L-6-21 Q0-24 6-21 L38-4 Q45 0 38 4 L6 21 Q0 24-6 21 L-38 4 Q-45 0-38-4Z"/>
+ <path d="M-33 12L-27 15M-23 17L-22 17.5M-18 20L-17 20.5" stroke="#c1fc7f" stroke-width="1.5" stroke-linecap="round"/>
+ </g>
+ <g id="s"><path fill="#132117" d="M22 11h34L45 23H25l-4 4h25l7 8-17 18H6l11-12h17l4-4H15l-7-8z"/></g>
+ <g id="node"><path d="m0-7 12 7v7L0 14-12 7V0Z" fill="#335336" stroke="#649655" stroke-width="0.8"/><path d="M-12 0 0-7 12 0 0 7Z" fill="#b9f66b"/><circle r="2.4" fill="#274831"/></g>
+</defs>
+<path d="M0 0H164V314H0Z" fill="#11161b"/>
+<circle cx="87" cy="177" r="112" fill="url(#glow)"/>
+<rect y="72" width="164" height="204" fill="url(#grid)"/>
+<g transform="translate(15 24) scale(.43)"><rect x="1" y="1" width="62" height="62" rx="17" fill="#b9f66b"/><use xlink:href="#s"/></g>
+<text fill="#f3f5f7" font-size="16.3" font-weight="bold" letter-spacing="-.86" font-family="DejaVu Sans" x="48" y="43">SquadPort</text>
+<path stroke="#a5e26f" fill="none" stroke-width="1.1" d="M-15 100 82 153 197 90M-15 206 82 153 189 211M-15 242 82 189 189 247M115 99 82 117 115 135M15 189 49 207 115 243"/>
+<g fill="#e2ffac"><circle cx="49" cy="207" r="2.2"/><circle cx="82" cy="117" r="2.2"/><circle cx="148" cy="189" r="2.2"/></g>
+<use xlink:href="#node" x="26" y="120"/><use xlink:href="#node" x="133" y="123"/><use xlink:href="#node" x="114" y="238"/>
+<use xlink:href="#slab" x="82" y="184"/><use xlink:href="#slab" x="82" y="170"/>
+<g transform="translate(82 149)" stroke-width=".85"><path fill="#70ac44" stroke="#dcffa8" d="M-41 -1V9Q-41 12 -36 15L-5 32Q0 35 5 32L36 15Q41 12 41 9V-1Z"/>
+<path fill="url(#panel)" stroke="#efffc9" d="M-38-4L-6-21 Q0-24 6-21 L38-4 Q45 0 38 4 L6 21 Q0 24-6 21 L-38 4 Q-45 0-38-4Z"/>
+<g transform="matrix(.51 .28 -.51 .28 0 -18)"><use xlink:href="#s"/></g></g>
+<circle fill="#b9f66b" cx="19" cy="291" r="3"/>
+<text font-family="DejaVu Sans" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="#d2dfd3" x="29" y="294">WINDOWS   x64</text>
+</svg>
