@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Общая сеть для игр и совместной работы</strong><br>
-  Бесплатно · Windows 10 и 11 x64 · 0.1.1 RC1 (Pre-release)
+  Бесплатно · Windows 10 и 11 x64 · Тестовая версия 0.1.1 RC1
 </p>
 
 <p align="center">
@@ -26,9 +26,9 @@
 
 **SquadPort** объединяет компьютеры в виртуальную локальную сеть через интернет. Выбирайте игровую, рабочую или универсальную комнату. Регистрация в SquadPort не требуется.
 
-**[Тестовый выпуск 0.1.1 RC1](https://github.com/sfersky/SquadPort/releases/tag/v0.1.1-rc.1)** · [Стабильный выпуск](https://github.com/sfersky/SquadPort/releases/latest) · [Руководство](README.txt) · [Сборка](BUILD.md)
+**[Все выпуски и тестовые сборки](https://github.com/sfersky/SquadPort/releases#release-v0.1.1-rc.1)** · [Стабильный выпуск](https://github.com/sfersky/SquadPort/releases/latest) · [Руководство](README.txt) · [Сборка](BUILD.md)
 
-Для ручной установки RC1 закройте клиент и запустите `SquadPort-Setup-0.1.1.0-x64.exe`. В нумерации Windows последний ноль нужен для формата версии. В приложении отображается **0.1.1 RC1**. Установщик пока без подписи Windows Authenticode. Встроенное обновление появится, когда в выпуске будет подписанный издателем файл `SquadPort-update.json`. Получение тестовых выпусков включается в параметрах по желанию.
+Для проверки новых функций найдите в списке выпусков **0.1.1 RC1** с меткой **Pre-release**. Если его ещё нет, доступна только стабильная версия. Для установки RC1 закройте клиент и запустите `SquadPort-Setup-0.1.1.0-x64.exe`. В нумерации Windows последний ноль нужен для формата версии. В приложении отображается **0.1.1 RC1**. Установщик пока без подписи Windows Authenticode. Чтобы получать тестовые версии, включите их в параметрах. Программа предложит только те выпуски, в которых есть подписанный издателем файл `SquadPort-update.json`.
 
 ### Для игр
 
@@ -54,7 +54,7 @@
 
 ### English
 
-SquadPort connects Windows PCs for LAN gaming and collaborative work. [Download the preview](https://github.com/sfersky/SquadPort/releases/tag/v0.1.1-rc.1) or [get the stable build](https://github.com/sfersky/SquadPort/releases/latest). Preview updates are optional and require a signed release manifest. Both peers need RC1 for session cards. Share game sessions, existing folders, Remote Desktop and web services with trusted participants only. Quick Join support is experimental. See the [English quick start](README.txt) and [testing checklist](TESTING.md).
+SquadPort connects Windows PCs for LAN gaming and collaborative work. [Check for pre-releases](https://github.com/sfersky/SquadPort/releases#release-v0.1.1-rc.1) or [get the stable build](https://github.com/sfersky/SquadPort/releases/latest). Preview updates are optional and require a signed release manifest. Both peers need RC1 for session cards. Share game sessions, existing folders, Remote Desktop and web services with trusted participants only. Quick Join support is experimental. See the [English quick start](README.txt) and [testing checklist](TESTING.md).
 
 ## 📥 Установка
 
