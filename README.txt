@@ -1,11 +1,43 @@
-﻿SquadPort 0.1.0.5   •   Windows 10 и 11 x64
+﻿SquadPort 0.1.1 RC1   •   Windows 10 и 11 x64
 English quick start at the end of this file.
 
-SquadPort создаёт виртуальную локальную сеть для игры с друзьями.
+SquadPort создаёт виртуальную локальную сеть для игр и совместной работы.
 Эта версия рассчитана на игры, в которых сервер можно открыть по IPv4 и порту.
 Встроенной регистрации, публичного каталога или отдельного игрового сервера нет.
 
-НОВОЕ В 0.1.0.5
+ТЕСТОВЫЙ ВЫПУСК 0.1.1 RC1
+
+Для совместных карточек установите RC1 на обоих ПК. При создании комнаты
+выберите назначение. Старые коды SP1 открывают универсальную комнату.
+В приглашениях для RC1 добавлен суффикс ~game или ~work для типа комнаты.
+Тип определяет, какие карточки видит клиент. Он не ограничивает доступ к сети.
+Защитите доступные службы средствами Windows. Приглашайте только знакомых.
+
+Игры. Откройте мир для локальной сети. Выберите «Добавить», игру и номер
+порта TCP. В «Параметрах» откройте «Игры и подключение». Поиск Minecraft
+Java и Terraria и публикация результатов включаются отдельно. Сборки с
+несколькими портами, нестандартными процессами или без подходящего заголовка
+окна добавьте вручную. Сверяйте распознанный порт и версию перед публикацией.
+Выберите лаунчер, задайте локальный профиль и войдите в аккаунт заранее.
+Quick Join для Minecraft экспериментальный. TLauncher запускается с
+копированием адреса в буфер, вставьте его в игре. Для Terraria доступен
+ручной вход. Не открывайте вторую копию игры при запущенном клиенте.
+
+Работа. Добавьте существующую общую папку по её сетевому имени, RDP или веб-
+сервис. Порт должен принимать подключения на виртуальном IP или всех адресах.
+Добавление лишь публикует карточку в комнате на время сеанса. Используются
+права Windows и установленный на ПК клиент RDP. Перед открытием проверьте
+владельца и адрес. Закладка NAS хранится локально и требует существующего
+маршрута к частному IPv4 хранилища. Пароли в SquadPort не вводятся.
+
+Диагностика. Проверяются связь с GitHub, узлы, модуль, адаптер и IP.
+Отчёт не включает адреса и секреты комнаты. Для обмена карточками нужен
+UDP 42916 внутри виртуальной сети. Если их нет, проверьте время Windows,
+версию клиента, разрешения приложения и доступность порта у организатора.
+Повторное подключение можно выключить до входа. Для отмены нажмите
+«Отключиться». Публикация карточек прекращается после разрыва сеанса.
+
+ЯЗЫК И ПАРАМЕТРЫ
 
 • В «Параметрах» выберите язык интерфейса. Режим «Как в Windows» выбирает
   русский для русскоязычной системы и английский для остальных языков.
@@ -51,7 +83,7 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 ПЕРЕХОД С ПРЕДЫДУЩИХ ВЕРСИЙ
 
-В версии 0.1.0.4 нажмите «Проверить обновления» после публикации 0.1.0.5.
+В 0.1.0.5 включите тестовые версии. Для обновления нужен подписанный манифест.
 Подтвердите установку после выхода из комнаты. Приложение откроется само.
 При переходе с 0.1.0.3 может понадобиться запуск через меню «Пуск».
 
@@ -64,7 +96,7 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 УСТАНОВКА
 
-1. На каждом компьютере запустите SquadPort-Setup-0.1.0.5-x64.exe.
+1. На каждом компьютере запустите SquadPort-Setup-0.1.1.0-x64.exe.
    Выберите язык мастера. Установщик не подписан через Authenticode.
 2. Мастер устанавливает файлы в Program Files\SquadPort. Нужны права администратора.
    Он получает оригинальный архив EasyTier 2.7.2 с GitHub (около 41 МБ),
@@ -176,7 +208,7 @@ SquadPort создаёт виртуальную локальную сеть дл
 
 ENGLISH QUICK START
 
-SquadPort 0.1.0.5 runs on Windows 10 and 11 x64. Launch the setup program,
+SquadPort 0.1.1 RC1 runs on Windows 10 and 11 x64. Launch the setup program,
 choose English and approve the Windows prompt. The installer checks the
 EasyTier 2.7.2 files. On first install it needs the official archive from
 GitHub (about 41 MB). You can also put the original, unmodified archive
@@ -209,6 +241,21 @@ addresses. Regular internet traffic does not pass through the room.
 Anyone with a code can join the room and may reach exposed network services
 on your PC. Only invite trusted players. If a code leaks, create a new room.
 Renaming or forgetting a room locally does not invalidate existing invitations.
+
+RC1 for games and work
+
+Choose a room type. Both participants need RC1 and UDP 42916 on their virtual
+network for session cards. Add a listening TCP service or an existing SMB share.
+NAS bookmarks are local and require an existing route. Confirm the host before
+opening remote resources. Windows permissions and firewall rules are unchanged.
+Room types filter cards, not network access. Only join trusted rooms.
+
+Game detection and publication are separate opt-ins. Start a LAN game, then
+add its actual port. Enable detection for Minecraft Java or Terraria if desired.
+Check the port manually if your game listens on several ports. Minecraft Quick
+Join is experimental. Configure the launcher and installed instance first.
+TLauncher opens with the address copied. Paste it in Direct Connection.
+Use Diagnostics for node checks, latency graphs and a redacted report.
 
 Updates
 

@@ -358,6 +358,39 @@ dialog[open]::backdrop{animation:veil .16s ease-out}
 .btn:active,.sq:active{filter:brightness(.85)}
 .still *,.still *::before,.still *::after,.still dialog::backdrop{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
+.picker{width:100%;border:1px solid #3c4652;background:#11161c;padding:11px 12px;color:inherit;border-radius:10px;font:inherit}
+.spHeading,.spBar,.spPeer{flex-wrap:wrap}
+.spBar{display:flex;align-items:center;padding:17px 19px;margin-top:12px;gap:14px;background:#151b20;border:1px solid var(--line);border-radius:16px}
+.spBar small,.spBar b,.meter small{display:block;font-variant-numeric:tabular-nums}.spBar b{margin-top:5px;font-weight:600}
+.spBar .btn,.spHeading .btn,.spCard .btn{min-height:34px;font-size:13px;padding:7px 12px}
+.spTabs,.dual{display:flex;gap:6px;flex-wrap:wrap}.dual>*{flex:1}
+.spTab,.roomType{color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:24px;padding:6px 12px}.spTab.chosen{color:var(--lime);border-color:#b9f66b46;background:#b9f66b0d}
+.spGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.spCard{padding:18px}.spCard h3,.spCard small{overflow-wrap:anywhere}.spCard .actions{margin-top:14px}
+.spEndpoint{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 13px;overflow-wrap:anywhere;border-radius:10px;background:#0f1419;color:#dfe9f3;user-select:text;margin:15px 0 9px;min-height:43px}
+.spEndpoint .mono{font-size:13px}.spGlyph{display:grid;place-items:center;width:40px;height:40px;color:var(--lime);background:#263320;border-radius:12px;flex:none}.spGlyph .i{width:23px;height:23px}.spGlyph.blue{color:#93cdff;background:#1f3347}
+.favorite{font-size:22px;color:#ffe08b}.spEmpty{display:flex;align-items:center;gap:14px;padding:19px;color:var(--muted);border:1px dashed #36414b;border-radius:14px;margin-top:12px;font-size:13px}
+.spCheck{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;line-height:1.45;margin:14px 0}.spCheck input{accent-color:var(--lime);width:17px;height:17px;flex:none;margin:0}
+.spPrefs small{display:block;margin-top:-9px}.spPrefs .link{margin:8px 0}.spBreak{border-top:1px solid var(--line);margin:18px 0 0}
+.spTest{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:11px 0;font-size:13px}.spTest b,.meter{font-weight:550;font-variant-numeric:tabular-nums}
+.spTest small{width:100%}.spGraph{height:45px;width:100%;background:repeating-linear-gradient(#182029 0 14px,#303c49 15px);border-radius:8px}
+.meter{text-align:right;font-size:13px}.fast{color:#b9f66b}.fair{color:#ffcb88}.slow{color:#ffa798}.spPeer{gap:11px}.spPeer .grow{min-width:72px}
+.spPeer .sq{width:24px}.stat.retry{color:#ffcb88}
+#roomAction{margin-top:12px}.spTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#modal:has(.spPrefs),#modal:has(#diagBox){width:min(490px,92%)}
+@media(max-height:630px){aside .brand{height:49px}.roomshead{margin-block:4px}aside .nav{min-height:34px;padding-block:6px}aside .profile{margin-top:3px;padding-top:6px}#rooms{min-height:32px}}
+@container workspace (max-width:590px){.spBar{padding:13px;gap:11px}.spBar small{font-size:11px}.spPeer{padding:11px}.spHeading h2{flex-basis:100%}.spCard{padding:14px}.spBar .btn{width:100%}.spPeer .avatar{display:none}}
+
+@container workspace (min-width:655px){
+.roomcard:has(.ip){display:grid;grid-template-columns:minmax(0,1fr) clamp(186px,27cqw,345px);column-gap:13px;align-items:center;padding:17px 20px}
+.roomcard:has(.ip)>.flex:first-child{grid-column:1/-1}
+.roomcard:has(.ip)>.netbutton,.roomcard:has(.ip)>p,.roomcard:has(.ip)>.actions{grid-column:1;justify-self:start;margin-top:8px}
+.roomcard:has(.ip)>.ip{grid-column:2;grid-row:2/5;margin-top:5px;padding:13px}
+.roomcard:has(.ip)>.ip b{font-size:clamp(15px,2.4cqw,23px)}
+.roomcard:has(.ip)>.ip button{width:24px}
+.roomcard:has(.ip) h1{font-size:clamp(22px,3cqw,34px)}
+.spBar{padding:10px 18px}.spHeading{margin:17px 0 10px}
+}
 </style></head>
 <body>
 <aside id="sidebar" aria-label="Главное меню">
@@ -366,6 +399,7 @@ dialog[open]::backdrop{animation:veil .16s ease-out}
 <div class="flex roomshead"><span class="label grow"></span><button class="sq" title="Создать комнату" data-a="create" data-i="plus"></button></div>
 <div id="rooms"></div>
 <button class="nav" data-a="join" id="joinNav"></button>
+<button class="nav" data-a="diagnose" id="diagNav"></button>
 <button class="nav" data-a="help" id="helpNav"></button>
 <button class="nav" data-a="options" id="optionsNav"></button>
 <button class="nav" data-a="donate" id="donate" title="Открыть Donatty в браузере"></button>
@@ -389,7 +423,7 @@ const tr=(ru,en)=>english?en:ru;
 const version=v=>v.Preview?v.Version.replace(/\.0$/,'')+' '+v.Preview.replace('.','').toUpperCase():v.Version;
 const notes=v=>english&&v.NotesEN?.length?v.NotesEN:v.Notes;
 const token="__CAPABILITY__", $=s=>document.getElementById(s);
-const glyphs={collapse:'m15 6-6 6 6 6',heart:'M12 21 3.3 12.2C-2 6.6 5.3-.5 10 4.7l2 2 2-2c4.7-5.2 12 1.9 6.7 7.5Z',pen:'M4 16 16.8 3.2a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L8 20l-5 1Z M15 5l4 4',external:'M13 4h7v7m0-7L10 14 M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',plus:'M12 5v14M5 12h14',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',join:'M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9 M3 12h12 M10 7l5 5-5 5',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14 M12 17v.2',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6',gear:'M4 7h8m4 0h4M4 17h4m4 0h8M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',close:'M6 6l12 12M6 18 18 6',copy:'M9 9h12v12H9z M5 15H3V3h12v2',nodes:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M6 16v-4h12v4M12 8v4',game:'M9 6h6q5-2 6 4l1 7q-1 5-6-1H8q-5 6-6 1l1-7q1-6 6-4z M6 11h4m-2-2v4M15 12v.2M18 10v.2',monitor:'M3 4h18v13H3z M12 17v4M8 21h8',power:'M12 2v10 M6 5a9 9 0 1 0 12 0',remove:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7m4-7v7',arrow:'M10 6l6 6-6 6',invite:'M4 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1 M14 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M17 9h6m-3-3v6',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.1'};
+const glyphs={pulse:'M2 12h5l3-9 4 18 3-9h5',folder:'M3 6V4h7l3 3h8v13H3z',monitor:'M3 4h18v13H3z M12 17v4 M7 21h10',collapse:'m15 6-6 6 6 6',heart:'M12 21 3.3 12.2C-2 6.6 5.3-.5 10 4.7l2 2 2-2c4.7-5.2 12 1.9 6.7 7.5Z',pen:'M4 16 16.8 3.2a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L8 20l-5 1Z M15 5l4 4',external:'M13 4h7v7m0-7L10 14 M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',plus:'M12 5v14M5 12h14',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',join:'M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9 M3 12h12 M10 7l5 5-5 5',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14 M12 17v.2',user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6',gear:'M4 7h8m4 0h4M4 17h4m4 0h8M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',close:'M6 6l12 12M6 18 18 6',copy:'M9 9h12v12H9z M5 15H3V3h12v2',nodes:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M6 16v-4h12v4M12 8v4',game:'M9 6h6q5-2 6 4l1 7q-1 5-6-1H8q-5 6-6 1l1-7q1-6 6-4z M6 11h4m-2-2v4M15 12v.2M18 10v.2',monitor:'M3 4h18v13H3z M12 17v4M8 21h8',power:'M12 2v10 M6 5a9 9 0 1 0 12 0',remove:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7m4-7v7',arrow:'M10 6l6 6-6 6',invite:'M4 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1 M14 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M17 9h6m-3-3v6',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.1'};
 const icon=n=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[n]+'"/></svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(a,i,t,kind='')=>'<button class="btn '+kind+'" data-a="'+a+'">'+icon(i)+t+'</button>';
@@ -414,20 +448,20 @@ const art=`<svg viewBox="0 0 330 270" class="art" fill="none" aria-hidden="true"
 <path d="M113 90l61-34q9-5 17 0l61 34q10 6 0 12l-61 34q-8 5-17 0l-61-34q-10-6 0-12" fill="url(#cap)" stroke="#e7ffbd" stroke-width="1.8"/>
 <path d="M22 11h34L45 23H25l-4 4h25l7 8-17 18H6l11-12h17l4-4H15l-7-8z" transform="matrix(.92 .5 -.92 .5 183 64)" fill="#1e3c2b"/>
 <g fill="#d0ffa2"><circle cx="68" cy="154" r="3"/><circle cx="260" cy="69" r="3"/><circle cx="115" cy="195" r="3"/></g></svg>`;
-const phases=()=>({off:tr("Не в сети","Offline"),starting:tr("Подключение","Connecting"),address:tr("Получение IP","Getting IP"),waiting:tr("Поиск узла","Finding a node"),ready:tr("В сети","Online"),error:tr("Ошибка связи","Connection error")});
+const phases=()=>({retry:tr("Переподключение","Reconnecting"),off:tr("Не в сети","Offline"),starting:tr("Подключение","Connecting"),address:tr("Получение IP","Getting IP"),waiting:tr("Поиск узла","Finding a node"),ready:tr("В сети","Online"),error:tr("Ошибка связи","Connection error")});
 const badge=phase=>'<span class="dot '+(phase==='ready'?'ready':phase==='off'?'':'pending')+'"></span>';
 const current=()=>data.Rooms.find(x=>x.ID===selected);
 const initials=name=>{const words=name.trim().split(/\s+/);return (words.length>1?Array.from(words[0])[0]+Array.from(words[1])[0]:Array.from(words[0]).slice(0,2).join('')).toUpperCase()};
-const menu=r=>'<button class="nav '+(selected===r.ID?'active':'')+'" data-a="room" aria-label="'+esc(r.Name)+'" title="'+esc(r.Name)+'" data-id="'+r.ID+'"><span class="roomMini" aria-hidden="true">'+esc(initials(r.Name))+'</span>'+badge(data.Active===r.ID?data.Live.Phase:'off')+'<span style="text-align:left" class="clip grow">'+esc(r.Name)+'</span>'+icon('arrow')+'</button>';
+const menu=r=>'<button class="nav '+(selected===r.ID?'active':'')+'" data-a="room" aria-label="'+esc(r.Name)+'" title="'+esc(r.Name)+'" data-id="'+r.ID+'"><span class="roomMini" aria-hidden="true">'+esc(initials(r.Name))+'</span>'+badge(data.Active===r.ID?data.Live.Phase:'off')+'<span style="text-align:left" class="clip grow">'+esc(r.Name)+'</span>'+icon(({work:"monitor",game:"game",all:"arrow"})[data.Hub.Modes?.[r.ID]]||"arrow")+'</button>';
 const step=(i,t,p)=>'<div class="row"><span class="step">'+icon(i)+'</span><div><h3>'+t+'</h3><p>'+p+'</p></div></div>';
 const actions=()=>'<div class="actions">'+button("create","plus",tr("Создать комнату","Create room"),"primary")+button("join","join",tr("Войти по коду","Join by code"))+'</div>';
 function dashboard(){
  const rooms=data.Rooms;
- const steps='<section class="guide"><h2 class="section">'+tr("Как начать игру","How to get started")+'</h2><div class="card steps">'+
+ const steps='<section class="guide"><h2 class="section">'+tr("С чего начать","How to get started")+'</h2><div class="card steps">'+
  step('nodes',rooms.length?tr("Выберите комнату","Pick a room"):tr("Создайте комнату","Create a room"),rooms.length?tr("Откройте комнату и нажмите «Подключиться».","Open the room and click Connect."):tr("Придумайте название и подключитесь к виртуальной сети.","Name your room and connect to the virtual network."))+
- step('invite',tr("Позовите друзей","Invite your friends"),tr("Отправьте код комнаты. Друзья введут его в SquadPort.","Share the room code. Your friends can enter it in SquadPort."))+
- step('game',tr("Запустите игру","Start your game"),tr("Откройте сервер в игре. Друзья смогут войти по вашему IP и порту.","Host a game. Friends can join using your IP address and port."))+'</div></section>';
- return '<div class="hero">'+art+'<h1>'+tr("Соберите команду","Get the squad together")+'</h1><p>'+tr("Объедините компьютеры в одну сеть","Connect your computers to play")+'<br>'+tr("для совместной игры по LAN.","LAN games over the internet.")+'</p>'+actions()+'</div>'+
+ step('invite',tr("Пригласите участников","Invite your friends"),tr("Отправьте код комнаты. Друзья введут его в SquadPort.","Share the room code. Your friends can enter it in SquadPort."))+
+ step('game',tr("Играйте и работайте","Play and collaborate"),tr("Добавьте игровую сессию, общую папку или веб-сервис в комнате.","Share a game session, a network folder or a web service in your room."))+'</div></section>';
+ return '<div class="hero">'+art+'<h1>'+tr("Соберите команду","Get the squad together")+'</h1><p>'+tr("Объедините компьютеры в одну сеть","Connect your computers")+'<br>'+tr("для игр и совместной работы.","to play and work together.")+'</p>'+actions()+'</div>'+
  (rooms.length?'<div class="dashboardGrid"><section><h2 class="section">'+tr("Мои комнаты","My rooms")+'</h2><div class="card overview">'+rooms.map(menu).join('')+'</div></section>'+steps+'</div>':steps);
 }
 function peerRow(p,self){
@@ -436,22 +470,22 @@ function peerRow(p,self){
 }
 function roomView(r){
  const l=data.Live,on=data.Active===r.ID,elsewhere=data.Active&&!on,ready=on&&l.Phase==='ready',peers=l.Peers||[];
- let sub=elsewhere?tr("Подключение уже открыто в другой комнате.","You are connected to another room."):!on?tr("Подключитесь к сети, чтобы увидеть участников.","Connect to see who is in the room."):ready?(peers.length?tr("Участники на связи. Можно запускать игру.","Your friends are online. Start your game!"):tr("Узел доступен. Дождитесь подключения друзей.","Node connected. Waiting for friends to join.")):(l.Problem||tr("Подождите, пока Windows настроит виртуальную сеть.","Wait while Windows sets up the virtual network."));
- return '<div class="card roomcard"><div class="flex"><div class="grow"><div class="label">'+tr("Игровая комната","Game room")+'</div><h1>'+esc(r.Name)+'</h1></div>'+square('rename','pen',tr("Переименовать комнату","Rename room"))+(!on?square('remove','remove',tr("Забыть комнату","Forget room")):'')+'</div><p style="margin-top:12px">'+esc(sub)+'</p><div class="actions">'+(on?button("stop","power",tr("Отключиться","Disconnect"),"danger"):elsewhere?button("active","arrow",tr("Открыть активную","Show active room")):button("connect","power",tr("Подключиться","Connect"),"primary"))+button("invite","invite",tr("Пригласить","Invite"))+'</div>'+
+ let sub=elsewhere?tr("Подключение уже открыто в другой комнате.","You are connected to another room."):!on?tr("Подключитесь к сети, чтобы увидеть участников.","Connect to see who is in the room."):ready?(peers.length?tr("Участники на связи.","Members are online."):tr("Узел доступен. Дождитесь подключения участников.","Node connected. Waiting for members to join.")):(l.Problem||tr("Подождите, пока Windows настроит виртуальную сеть.","Wait while Windows sets up the virtual network."));
+ return '<div class="card roomcard"><div class="flex"><div class="grow"><div class="label">'+esc(modes()[roomMode()])+(on?'':control('kind',tr('Изменить','Change')))+ '</div><h1>'+esc(r.Name)+'</h1></div>'+square('rename','pen',tr("Переименовать комнату","Rename room"))+(!on?square('remove','remove',tr("Забыть комнату","Forget room")):'')+'</div><p style="margin-top:12px">'+esc(sub)+(on&&l.Phase==='retry'?' · '+tr('Попытка ','Attempt ')+Number(l.Attempt)+'/5':'')+'</p><div class="actions">'+(on?button("stop","power",tr("Отключиться","Disconnect"),"danger"):elsewhere?button("active","arrow",tr("Открыть активную","Show active room")):button("connect","power",tr("Подключиться","Connect"),"primary"))+button("invite","invite",tr("Пригласить","Invite"))+'</div>'+
  '<button class="netbutton '+(on&&l.Phase==='waiting'?'alert':'')+'" data-a="settings">'+icon('nodes')+'<span>'+ (data.Node==='auto'?tr("Авто · два узла сообщества","Auto · two community nodes"):tr("Общий узел · ","Shared node · ")+esc(data.Node))+'</span>'+icon('arrow')+'</button>'+
  (on?'<div class="ip flex"><div class="grow"><small>'+tr("Мой виртуальный IP","My virtual IP")+'</small><b>'+esc(l.IP||'—')+'</b></div>'+(l.IP?square('copyself','copy',tr("Скопировать мой IP","Copy my IP")):'')+'</div>':'')+'</div>'+
- (on?'<div class="section flex"><h2 class="grow">'+tr("Участники","Members")+(l.IP?' · '+(peers.length+1):'')+'</h2><button class="subtle" data-a="help">'+icon('help')+tr("Как играть","How to play")+'</button></div><div class="card">'+
- (l.IP?peerRow({Name:data.Nick,Mode:tr("Этот компьютер","This computer"),IP:l.IP},true)+peers.map(p=>peerRow(p,false)).join(''):'')+
- (!peers.length?'<div class="empty"><h3>'+(ready?tr("Ожидаем друзей","Waiting for friends"):tr("Идёт подключение","Connecting"))+'</h3><p>'+(ready?tr("Передайте код тем, с кем хотите играть.","Send the room code to your friends."):tr("Адреса появятся после подключения.","IP addresses will appear once connected."))+'</p></div>':'')+'</div>':'')+
+ (on?space():'')+(on?'<div class="section flex"><h2 class="grow">'+tr("Участники","Members")+(l.IP?' · '+(peers.length+1):'')+'</h2><button class="subtle" data-a="help">'+icon('help')+tr("Справка","Help")+'</button></div><div class="card">'+
+ (l.IP?peerRow({Name:data.Nick,Mode:tr("Этот компьютер","This computer"),IP:l.IP},true)+[...peers].sort((a,b)=>Number(!!aliasFor(b.IP).Star)-Number(!!aliasFor(a.IP).Star)).map(peerInfo).join(''):'')+
+ (!peers.length?'<div class="empty"><h3>'+(ready?tr("Ожидаем участников","Waiting for members"):tr("Идёт подключение","Connecting"))+'</h3><p>'+(ready?tr("Передайте код тем, с кем хотите играть.","Send the room code to your friends."):tr("Адреса появятся после подключения.","IP addresses will appear once connected."))+'</p></div>':'')+'</div>':'')+
  '<div class="note">'+icon('info')+'<span>'+(data.Desktop.Tray?tr("При сворачивании SquadPort останется в трее. Закрытие окна отключит сеть.","Minimize to the system tray to stay connected. Closing the window disconnects you."):tr("Во время игры сверните SquadPort. Закрытие окна отключит сеть.","Minimize SquadPort while playing. Closing the window disconnects you."))+'</span></div>';
 }
 let lastNotice=0,noticeTimer;
 function notifyPeer(){
  const d=data.Desktop;
- if(!data.Active||!d.Notify)$('participant').replaceChildren();
+ if(!data.Active)$('participant').replaceChildren();
  if(d.Serial===lastNotice)return;
  lastNotice=d.Serial;
- if(!d.Notify||!d.Notice||document.hidden)return;
+ if(!d.Notice||document.hidden)return;
  clearTimeout(noticeTimer);
  $('participant').innerHTML=icon('user')+'<span>'+esc(d.Notice)+'</span>';
  noticeTimer=setTimeout(()=>$('participant').replaceChildren(),4200)
@@ -488,15 +522,15 @@ function paint(){
  toggle.setAttribute('aria-label',toggle.title);
  toggle.setAttribute('aria-expanded',String(!compact));
  notifyPeer();
- if(mode==='settings'&&dialog.open)showChecks();
+ if(mode==='settings'&&dialog.open)showChecks();drawDiag();
  const l=data.Live,phase=l.Phase==='error'&&selected!==data.ErrorRoom?'off':l.Phase;
  updateFooter();
- const room=current(),navKey=JSON.stringify([selected,data.Active,data.Rooms,l.Phase]);
- const key=JSON.stringify([navKey,data.ErrorRoom,data.Nick,data.Node,data.Desktop.Tray,room?l:l.Problem]);
+ const room=current(),navKey=JSON.stringify([selected,data.Active,data.Rooms,l.Phase,data.Hub.Modes]);
+ const key=JSON.stringify([navKey,data.ErrorRoom,data.Nick,data.Node,data.Desktop.Tray,room?l:l.Problem,room?data.Hub:null,viewTab]);
  if(last===key)return;last=key;
  $('home').className='nav'+(!selected?' active':'');
  if(navKey!==lastRooms){lastRooms=navKey;
- $('rooms').innerHTML=data.Rooms.length?data.Rooms.map(menu).join(''):'<p class="hint">'+tr("Здесь появятся ваши игровые комнаты.","Your game rooms will appear here.")+'</p>';
+ $('rooms').innerHTML=data.Rooms.length?data.Rooms.map(menu).join(''):'<p class="hint">'+tr("Здесь появятся ваши комнаты.","Your rooms will appear here.")+'</p>';
  }
  if(lastProfile!==data.Nick){lastProfile=data.Nick;
  $('profile').innerHTML='<button data-a="settings" id="profileLink" title="'+tr("Мой профиль · ","My profile · ")+esc(data.Nick)+'" aria-label="'+tr("Мой профиль · ","My profile · ")+esc(data.Nick)+'"><span class="avatar my">'+esc(initials(data.Nick))+'</span><span class="grow"><span class="clip" style="display:block">'+esc(data.Nick)+'</span><small>'+tr("Мой профиль","My profile")+'</small></span></button>'+square("settings","gear",tr("Настройки профиля","Profile settings"));
@@ -631,7 +665,7 @@ function optionsPanel(){
  const motion=option('motion',d.Motion,tr('Анимации','Animations'),tr('Плавное меню и переходы между экранами.','Smooth menus and screen transitions.'));
  const preview=option('previews',d.Previews,tr('Получать тестовые версии','Get preview releases'),tr('Beta и RC могут содержать ошибки. Установка только с вашего согласия.','Beta and RC builds may have bugs. Installation requires your approval.'));
  const tray=d.Tray?tr("Сверните окно кнопкой «−», чтобы оставить комнату активной. Нажмите значок в трее, чтобы вернуться. Для выхода нажмите «×» или выберите «Выйти из SquadPort» в меню значка.","Use the minimize button to stay in the room. Click the tray icon to return. Close the window or choose Quit SquadPort in the tray menu to disconnect."):tr("Значок в трее недоступен. Окно свернётся на панель задач.","The tray icon is unavailable. The app will minimize to the taskbar.");
- openForm('options',tr("Параметры приложения","Application settings"),'<div class="appOptions">'+language+motion+option('startup',d.Startup,tr("Запускать вместе с Windows","Start with Windows"),d.Tray?tr("При входе в систему запускать в трее.","Start in the system tray when you sign in."):tr("Открывать при входе в систему.","Open when you sign in."))+option('notify',d.Notify,tr("Уведомления об участниках","Member notifications"),tr("Сообщать о подключении и выходе из комнаты.","Notify me when someone joins or leaves."))+option('automatic',data.Updates.Automatic,tr("Проверять обновления","Check for updates"),tr("Проверять новые версии при запуске.","Look for new releases at startup."))+preview+'<div class="callout">'+tray+'</div></div>');
+ openForm('options',tr("Параметры приложения","Application settings"),'<div class="appOptions">'+language+motion+option('startup',d.Startup,tr("Запускать вместе с Windows","Start with Windows"),d.Tray?tr("При входе в систему запускать в трее.","Start in the system tray when you sign in."):tr("Открывать при входе в систему.","Open when you sign in."))+option('notify',d.Notify,tr("Уведомления об участниках","Member notifications"),tr("Сообщать о подключении и выходе из комнаты.","Notify me when someone joins or leaves."))+option('automatic',data.Updates.Automatic,tr("Проверять обновления","Check for updates"),tr("Проверять новые версии при запуске.","Look for new releases at startup."))+preview+control('hub',icon('game')+tr('Игры и подключение','Games and connection'),'','btn')+'<div class="callout">'+tray+'</div></div>');
  $('language').value=d.Language||'auto';
  document.querySelector('[data-a="previews"]').disabled=transferring(data.Updates);
  $('language').onchange=()=>{
@@ -647,17 +681,17 @@ function optionsPanel(){
 function aboutApp(){
  const logo=document.querySelector('.brand svg').outerHTML;
  const item=(id,i,label,cls='')=>'<button type="button" class="'+cls+'" data-a="'+id+'">'+icon(i)+label+icon('external')+'</button>';
- openForm('aboutApp',tr("О программе","About"),'<div class="logoBox">'+logo+'<div><h3>SquadPort</h3><small>'+tr("Версия ","Version ")+esc(version(data.Updates.Current))+" \u00b7 Windows x64"+'</small></div></div><p>'+tr("Создавайте игровые комнаты и играйте с друзьями по локальной сети через интернет.","Create rooms and play LAN games with friends over the internet.")+'</p><div class="aboutLinks">'+item('project','nodes',tr("Проект на GitHub","View on GitHub"))+item('donate','heart',tr("Поддержать проект","Support the project"),'donateLink')+'</div><p class="nethint">'+tr("Сетевой модуль EasyTier 2.7.2 · Интерфейс WebView2","EasyTier 2.7.2 networking · WebView2 interface")+'</p>')
+ openForm('aboutApp',tr("О программе","About"),'<div class="logoBox">'+logo+'<div><h3>SquadPort</h3><small>'+tr("Версия ","Version ")+esc(version(data.Updates.Current))+" \u00b7 Windows x64"+'</small></div></div><p>'+tr("Объединяйте компьютеры в одну сеть для игр и совместной работы.","Connect computers for gaming and collaboration.")+'</p><div class="aboutLinks">'+item('project','nodes',tr("Проект на GitHub","View on GitHub"))+item('donate','heart',tr("Поддержать проект","Support the project"),'donateLink')+'</div><p class="nethint">'+tr("Сетевой модуль EasyTier 2.7.2 · Интерфейс WebView2","EasyTier 2.7.2 networking · WebView2 interface")+'</p>')
 }
 function show(action){
  if(action==='options')optionsPanel();
  if(action==='aboutApp')aboutApp();
  if(action==='rename'){openForm(action,tr("Переименовать комнату","Rename room"),input(tr("Новое название","New name"),tr("Название комнаты","Room name"),current().Name)+'<p class="nethint">'+tr("Название изменится у вас и в новых приглашениях. Старые коды останутся действительными.","Only your local name and new invitations will change. Existing codes will still work.")+'</p>',tr("Сохранить","Save"));$('field').select()}
- if(action==='create')openForm(action,tr("Новая комната","New room"),input(tr("Название","Name"),tr("Например, Вечерний кооп","For example, Friday co-op"))+trust()+saveNote(),tr("Создать","Create"));
+ if(action==='create')openForm(action,tr("Новая комната","New room"),input(tr("Название","Name"),tr("Например, Вечерний кооп","For example, Friday co-op"))+modeField('all')+trust()+saveNote(),tr("Создать","Create"));
  if(action==='join')openForm(action,tr("Войти по коду","Join by code"),'<label for="field">'+tr("Код приглашения","Invitation code")+'</label><textarea class="mono" id="field" placeholder="SP1-…" rows="3" required maxlength="230" spellcheck="false"></textarea>'+trust()+saveNote(),tr("Добавить комнату","Add room"));
  if(action==='settings')settings();
  if(action==='remove')openForm(action,tr("Забыть комнату?","Forget this room?"),tr('<p>«','<p>“')+esc(current().Name)+tr("» будет удалена только с этого компьютера. Чтобы вернуться, потребуется код. Другие игроки сохранят доступ.","” will be removed from this PC only. You will need the code to rejoin. Other players will keep their access.")+'</p>',tr("Забыть","Forget"));
- if(action==='help')openForm(action,tr("Как играть вместе","How to play together"),'<div class="help"><h3>'+tr("1. Соберите комнату","1. Create a room")+'</h3><p>'+tr("Создайте комнату, нажмите «Пригласить» и отправьте код лично друзьям. Любой, у кого есть код, может войти. Если код стал публичным, создайте новую комнату.","Create a room, click Invite and send the code privately. Anyone who has the code can join. If the code becomes public, create a new room.")+'</p><h3>'+tr("2. Подключитесь","2. Connect")+'</h3><p>'+tr("Друзья выбирают «Войти по коду». Затем каждый открывает комнату и нажимает «Подключиться». Для виртуального адаптера нужны права администратора. Дождитесь появления IP друзей в списке.","Your friends choose Join by code. Everyone opens the same room and clicks Connect. Windows requires administrator privileges to set up the adapter. Wait for your friends’ IP addresses to appear.")+'</p><h3>'+tr("3. Запустите LAN-сервер","3. Host a LAN game")+'</h3><p>'+tr("Хозяин открывает мир для локальной игры. Друзья заходят по его виртуальному IPv4 и порту из игры. Автопоиск работает не во всех играх. Проверьте разрешение для самой игры в брандмауэре Windows.","The host opens the game to LAN. Friends connect using the host’s virtual IPv4 address and the port shown in the game. Some games do not support automatic discovery. Check the game’s Windows Firewall permissions.")+'</p><h3>'+tr("Если нет связи","Connection issues")+'</h3><p>'+tr("В разделе «Профиль и сеть» выберите «Проверить связь». В режиме «Авто» у вас и друзей должен быть доступен хотя бы один общий узел. Можно вручную указать одинаковый адрес EasyTier на всех ПК. Закрытие окна завершает сеанс.","Open Profile and network and select Test connection. In Auto mode, everyone needs at least one reachable node in common. You can also set the same EasyTier address manually on all PCs. Closing the window ends the session.")+'</p><h3>'+tr("Конфиденциальность","Privacy")+'</h3><p>'+tr("Сеть использует EasyTier. Общий узел помогает участникам найти друг друга и может передавать трафик. Узлу и участникам могут быть видны сетевые адреса. Обычный интернет-трафик через комнату не направляется.","SquadPort uses EasyTier. A shared node helps players find each other and may relay traffic. The node and other players may see network addresses. Regular internet traffic does not pass through the room.")+'</p><div class="version muted">SquadPort '+esc(version(data.Updates.Current))+' · EasyTier 2.7.2 · Windows x64</div></div>');
+ if(action==='help')openForm(action,tr("Игры и работа","Games and work"),'<div class="help"><h3>'+tr("Рабочие комнаты","Work rooms")+'</h3><p>'+tr("Подключитесь к рабочей или универсальной комнате. Нажмите «Добавить» и выберите RDP, общую папку Windows или сервис. Права Windows и правила сети настраиваются отдельно. Тип комнаты фильтрует карточки и не ограничивает сетевой доступ.","Connect to a work or universal room. Select Add for RDP, an existing Windows share or a service. Windows permissions and firewall rules are separate. Room type filters cards and does not restrict network access.")+'</p><h3>Quick Join</h3><p>'+tr("В параметрах укажите лаунчер и сборку. Для автоопределения откройте мир и включите поиск игр. Для обмена карточками нужен SquadPort 0.1.1 RC1 у обоих участников.","Choose your launcher and instance in Settings. Host a world and enable detection. Both peers need SquadPort 0.1.1 RC1 for session cards.")+'</p><h3>'+tr("1. Соберите комнату","1. Create a room")+'</h3><p>'+tr("Создайте комнату, нажмите «Пригласить» и отправьте код лично друзьям. Любой, у кого есть код, может войти. Если код стал публичным, создайте новую комнату.","Create a room, click Invite and send the code privately. Anyone who has the code can join. If the code becomes public, create a new room.")+'</p><h3>'+tr("2. Подключитесь","2. Connect")+'</h3><p>'+tr("Друзья выбирают «Войти по коду». Затем каждый открывает комнату и нажимает «Подключиться». Для виртуального адаптера нужны права администратора. Дождитесь появления IP друзей в списке.","Your friends choose Join by code. Everyone opens the same room and clicks Connect. Windows requires administrator privileges to set up the adapter. Wait for your friends’ IP addresses to appear.")+'</p><h3>'+tr("3. Запустите LAN-сервер","3. Host a LAN game")+'</h3><p>'+tr("Хозяин открывает мир для локальной игры. Друзья заходят по его виртуальному IPv4 и порту из игры. Автопоиск работает не во всех играх. Проверьте разрешение для самой игры в брандмауэре Windows.","The host opens the game to LAN. Friends connect using the host’s virtual IPv4 address and the port shown in the game. Some games do not support automatic discovery. Check the game’s Windows Firewall permissions.")+'</p><h3>'+tr("Если нет связи","Connection issues")+'</h3><p>'+tr("В разделе «Профиль и сеть» выберите «Проверить связь». В режиме «Авто» у вас и друзей должен быть доступен хотя бы один общий узел. Можно вручную указать одинаковый адрес EasyTier на всех ПК. Закрытие окна завершает сеанс.","Open Profile and network and select Test connection. In Auto mode, everyone needs at least one reachable node in common. You can also set the same EasyTier address manually on all PCs. Closing the window ends the session.")+'</p><h3>'+tr("Конфиденциальность","Privacy")+'</h3><p>'+tr("Сеть использует EasyTier. Общий узел помогает участникам найти друг друга и может передавать трафик. Узлу и участникам могут быть видны сетевые адреса. Обычный интернет-трафик через комнату не направляется.","SquadPort uses EasyTier. A shared node helps players find each other and may relay traffic. The node and other players may see network addresses. Regular internet traffic does not pass through the room.")+'</p><div class="version muted">SquadPort '+esc(version(data.Updates.Current))+' · EasyTier 2.7.2 · Windows x64</div></div>');
 }
 async function copyText(text){
  if(!text)return;
@@ -678,11 +712,12 @@ async function run(fn){
  try{await fn()}catch(err){const m=String(err?.message||err);if(dialog.open)$('msg').textContent=m;else toast(m)}finally{busy=false}
 }
 $('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ if(await submitSp())return;
  if(mode==='manualcopy'){close();return}
  if(mode==='approve'){await call('install',approval);openUpdates();schedulePoll(60);return}
  if(mode==='rename'){await call('rename',selected,$('field').value);close();toast(tr("Название сохранено","Name saved"));return}
  if(mode==='invite'){await copyText(secret);close();return}
- const a=mode,v=$('field')?.value||'',n=a==='settings'?chosen():'';
+ const a=mode,v=$('field')?.value||'',n=a==='settings'?chosen():a==='create'?$('kind').value:'';
  if(a==='settings'&&data.Active)return;
  if(a==='settings'&&$('route').value==='custom'&&(!n||n==='auto'))throw Error(tr("Введите адрес и порт узла.","Enter the node address and port."));
  await call(a,a==='remove'?selected:v,n);close();
@@ -694,7 +729,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;e.preventDefault();
  const a=b.dataset.a;
  run(async()=>{
-  if(a==='home'||a==='room'||a==='active'){selected=a==='active'?data.Active:(b.dataset.id||'');paint();$('scroller').scrollTop=0;return}
+  if(await actSp(a,b))return;
+  if(a==='home'||a==='room'||a==='active'){viewTab='all';selected=a==='active'?data.Active:(b.dataset.id||'');paint();$('scroller').scrollTop=0;return}
   if(a==='close'){close();return}
   if(a==='sidebar'){
     const side=$('sidebar');side.classList.add('sliding');clearTimeout(side.timeout);
@@ -746,7 +782,7 @@ document.addEventListener('click',e=>{
 for(const k of ['dragover','drop'])document.addEventListener(k,e=>e.preventDefault());
 document.querySelectorAll('[data-i]').forEach(x=>x.innerHTML=icon(x.dataset.i));
 function renderNav(){
-for(const [id,glyph,label] of [['home','home',tr("Обзор","Overview")],['joinNav','join',tr("Войти по коду","Join by code")],['helpNav','help',tr("Как играть","How to play")],['optionsNav','gear',tr("Параметры","Settings")],['donate','heart',tr("Поддержать проект","Support the project")]]){
+for(const [id,glyph,label] of [['home','home',tr("Обзор","Overview")],['joinNav','join',tr("Войти по коду","Join by code")],['diagNav','pulse',tr('Диагностика','Diagnostics')],['helpNav','help',tr('Справка','Help')],['optionsNav','gear',tr("Параметры","Settings")],['donate','heart',tr("Поддержать проект","Support the project")]]){
  const nav=$(id);
  nav.title=label;
  nav.setAttribute('aria-label',label);
@@ -754,9 +790,182 @@ for(const [id,glyph,label] of [['home','home',tr("Обзор","Overview")],['joi
 }
 $('aboutApp').innerHTML=icon('info')+tr("О программе","About");
 }
+// Connect RC1. Strings from the room never become URLs, commands or markup.
+const roomMode=()=>data.Hub.Modes?.[selected]||'all';
+const modes=()=>({all:tr('Универсальная','Universal'),game:tr('Игровая','Gaming'),work:tr('Рабочая','Work')});
+const pick=(id,label,opts,val)=>'<label for="'+id+'">'+label+'</label><select class="picker" id="'+id+'">'+Object.entries(opts).map(([k,t])=>'<option value="'+esc(k)+'" '+(k===val?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+const optional=(id,title,hint,value='',max=100)=>input(title,hint,value,id,max).replace(' required','');
+const modeField=m=>pick('kind',tr('Назначение комнаты','Room type'),modes(),m);
+const control=(key,label,id='',cls='subtle')=>'<button type="button" class="'+cls+'" data-a="'+key+'" data-id="'+esc(id)+'">'+label+'</button>';
+const statFor=ip=>data.Hub.Stats?.[ip]||{};
+const aliasFor=ip=>data.Hub.Identities?.[statFor(ip).Device]||{};
+const labelFor=(ip,name)=>esc(aliasFor(ip).Alias||name||tr('Участник','Member'));
+const duration=at=>{
+ if(!at)return '—';
+ const m=Math.max(0,Math.floor((Date.now()/1000-at)/60));
+ return (m>59?Math.floor(m/60)+tr(' ч ',' h '):'')+(m%60)+tr(' мин',' min');
+};
+const launchChoices=()=>({'':tr('Только копировать адрес','Copy address only'),prism:'Prism Launcher',lunar:'Lunar Client',legacy:'Legacy Launcher · '+tr('тест','test'),tl:tr('TLauncher · запуск и копирование','TLauncher · open and copy'),multi:'MultiMC',poly:'PolyMC',sjmc:'SJMC Launcher'});
+const kinds=()=>({minecraft:'Minecraft Java',terraria:'Terraria',game:tr('Другая игра','Other game'),rdp:tr('Удалённый рабочий стол','Remote Desktop'),smb:tr('Общая папка','Shared folder'),https:'HTTPS',http:'HTTP',tcp:tr('Сервис TCP','TCP service')});
+const gameKind=k=>['minecraft','terraria','game'].includes(k);
+const endpoint=x=>x.IP+':'+x.Port;
+const targetFor=x=>x.Kind==='smb'?'\\\\'+x.IP+'\\'+x.Share:['http','https'].includes(x.Kind)?x.Kind+'://'+endpoint(x):endpoint(x);
+let activeCard=null,peerKey='',viewTab='all';
+function peerInfo(p){
+ const id=statFor(p.IP).Device,info=aliasFor(p.IP),loss=parseFloat(p.Loss),ping=parseFloat(p.Ping);
+ const good=Number.isFinite(ping),q=!good?'':ping<80?'fast':ping<160?'fair':'slow';
+ return '<div class="row spPeer"><div class="avatar">'+esc(p.Name.slice(0,2).toUpperCase())+'</div><div class="grow"><h3 class="clip">'+(info.Star?'★ ':'')+labelFor(p.IP,p.Name)+'</h3><small>'+esc(p.Mode)+' · '+duration(statFor(p.IP).Since)+'</small></div><span class="meter '+q+'">'+(good?Math.round(ping)+tr(' мс',' ms'):'—')+(Number.isFinite(loss)?'<small>'+tr('Потери ','Loss ')+esc(p.Loss)+(String(p.Loss).includes('%')?'':'%')+'</small>':'')+'</span>'+control('copyip2',esc(p.IP)+icon('copy'),p.IP,'peerip')+(id?control('device',icon('pen'),id,'sq'):'')+'</div>';
+}
+function sessionCard(x){
+ const nas=x.ID.startsWith('nas-'),game=gameKind(x.Kind),o=data.Hub.Options,can=x.Kind==='minecraft'&&o.Launcher;
+ const what=x.Kind==='rdp'?'RDP':x.Kind==='smb'?'SMB':game?x.Version||kinds()[x.Kind]:kinds()[x.Kind];
+ const ping=!nas&&(data.Live.Peers||[]).find(p=>p.IP===x.IP)?.Ping;
+ const btn=can||['rdp','http','https','smb'].includes(x.Kind);
+ const title=x.Kind==='smb'?tr('В проводнике','Open in Explorer'):x.Kind==='rdp'?tr('Открыть RDP','Open RDP'):x.Kind==='minecraft'?(o.Launcher==='tl'?tr('Запустить и копировать','Launch and copy'):tr('Подключиться','Quick Join')):tr('Открыть','Open');
+ return '<article class="card spCard"><div class="flex">'+
+ '<span class="spGlyph '+(game?'':'blue')+'">'+icon(game?'game':x.Kind==='smb'?'folder':'monitor')+'</span><div class="grow"><h3>'+esc(x.Title)+'</h3><small>'+esc(what)+' · '+(x.Own?tr('Мой компьютер','This PC'):nas?'NAS':labelFor(x.IP,x.Owner))+'</small></div>'+
+ (!x.Own?control('favorite',data.Hub.Favorites?.[x.ID]?'★':'☆',x.ID,'sq favorite'):'')+'</div>'+
+ '<div class="spEndpoint"><span class="mono">'+esc(targetFor(x))+'</span>'+control('copyip2',icon('copy'),targetFor(x),'sq')+'</div>'+
+ '<small>'+(nas?tr('Личная закладка','Local bookmark'):duration(x.Started))+(ping?' · '+esc(ping)+tr(' мс',' ms'):'')+(x.Auto?tr(' · Автоматически',' · Automatic'):'')+'</small><div class="actions">'+
+ (x.Own?(x.Auto?control('hub',tr('Настроить','Settings'),'', 'btn'):control('unpublish',tr('Убрать','Stop sharing'),x.ID,'btn')):(btn?control('use',title,x.ID,'btn primary'):'')+
+ control('copyip2',tr('Скопировать адрес','Copy address'),targetFor(x),'btn')+
+ (nas?control('forgetNAS',tr('Забыть','Forget'),x.ID):'')+(x.Kind==='minecraft'&&!can?control('hub',tr('Настроить Quick Join','Set up Quick Join')):''))+'</div></article>'
+}
+function space(){
+ const h=data.Hub,m=roomMode(),list=h.Cards||[],ready=data.Live.Phase==='ready'&&!data.Live.Stale&&!data.Live.Conflict;
+ const work=m==='work',games=m==='game';
+ const labels={all:tr('Все','All'),games:tr('Игры','Games'),work:tr('Работа','Work'),stars:tr('Избранное','Favorites')};
+ if(work||games){delete labels.games;delete labels.work}
+ if(!labels[viewTab])viewTab='all';
+ const shown=list.filter(x=>viewTab==='all'||(viewTab==='stars'?h.Favorites?.[x.ID]:gameKind(x.Kind)===(viewTab==='games')));
+ const issue=data.Live.Conflict?tr('Конфликт IP. Переподключитесь к комнате.','IP conflict. Reconnect to the room.'):data.Live.Stale?tr('Обновляем список участников…','Refreshing members…'):h.Feed==='blocked'?tr('Не удалось открыть UDP 42916 для обмена карточками.','Cannot open UDP 42916 for session discovery.'):h.Feed==='interface'?tr('Проверяем виртуальный адаптер…','Checking the virtual adapter…'):h.Feed==='detect'?tr('Нет доступа к локальным портам.','Cannot read local listeners.'):'';
+ return '<div class="spBar"><div class="grow"><small>'+tr('В сети','Online')+'</small><b>'+duration(h.Started)+'</b></div><div class="grow"><small>'+tr('Получено','Received')+' · '+size(h.Rx)+'</small><b>↓ '+size(h.Down)+tr('/с','/s')+'</b></div><div class="grow"><small>'+tr('Отправлено','Sent')+' · '+size(h.Tx)+'</small><b>↑ '+size(h.Up)+tr('/с','/s')+'</b></div>'+control('diagnose',icon('pulse')+tr('Диагностика','Diagnostics'),'','btn')+'</div>'+
+ (issue?'<p class="note bad">'+issue+'</p>':'')+
+ '<div class="section flex spHeading"><h2 class="grow">'+(work?tr('Рабочие ресурсы','Work resources'):games?tr('Игровые сессии','Game sessions'):tr('Игры и ресурсы','Games and resources'))+'</h2>'+(!work?control('hub',icon('gear')+' Quick Join'):'')+(ready&&!games?control('nas',icon('folder')+' NAS'):'')+(ready?control('publish',icon('plus')+tr('Добавить','Add'),'','btn'):'')+'</div>'+
+ '<div class="spTabs">'+Object.entries(labels).map(([key,title])=>control('spTab',title,key,viewTab===key?'spTab chosen':'spTab')).join('')+'</div>'+
+ (shown.length?'<div class="spGrid">'+shown.map(sessionCard).join('')+'</div>':'<div class="spEmpty">'+icon(work?'monitor':'game')+'<span>'+(!ready?tr('Ожидаем подключения…','Waiting for a connection…'):viewTab==='stars'?tr('Нажмите звезду на карточке ресурса.','Click the star on a resource card.'):work||viewTab==='work'?tr('Добавьте общую папку, RDP или веб-сервис этого компьютера.','Add an existing share, RDP or web service on this computer.'):tr('Откройте мир для сети и добавьте игру. Автопоиск можно включить в Quick Join.','Open a game to LAN and add it here. Turn on detection in Quick Join.'))+'</span></div>')+
+ (!work&&ready&&h.Detected?.length&&!h.Options.Share?'<div class="note">'+tr('Найдено на вашем ПК','Detected on this PC')+' · '+h.Detected.map((d,i)=>control('found',esc(d.Title)+' · '+d.Port,String(i),'link')).join(' ')+'</div>':'')
+}
+function addPanel(game){
+ const m=roomMode();
+ const options=Object.fromEntries(Object.entries(kinds()).filter(([k])=>m==='all'||gameKind(k)===(m==='game')));
+ openForm('publish',tr('Добавить в комнату','Share in room'),pick('service',tr('Тип','Type'),options,game?.Kind||'')+input(tr('Название','Name'),tr('Название карточки','Card name'))+'<div id="serviceInputs"></div><div class="callout">'+tr('Участники увидят адрес и порт. Сначала запустите сервер или настройте общий доступ в Windows. SquadPort не меняет права доступа.','Members will see your address and port. Start the server or configure sharing in Windows first. SquadPort does not change permissions.')+'</div>',tr('Опубликовать','Share'));
+ function setDefaults(x){
+  const k=$('service').value;
+  $('field').value=x?.Title||kinds()[k];
+  $('serviceInputs').innerHTML=input(tr('Порт TCP','TCP port'),'1–65535',x?.Port||({minecraft:25565,terraria:7777,smb:445,rdp:3389,https:443,http:80}[k]||''),'port',5)+(k==='smb'?input(tr('Сетевое имя общей папки','Windows share name'),'Projects','','share',48):gameKind(k)?optional('gamever',tr('Версия игры','Game version'),'1.21.1',x?.Version,40):'');
+  $('port').readOnly=k==='smb';
+ }
+ setDefaults(game);$('service').onchange=()=>setDefaults()
+}
+function hubSettings(){
+ const o=data.Hub.Options,f=data.Hub.Found||{};
+ const ck=(id,label,value,blocked=false)=>'<label class="spCheck"><input type="checkbox" id="'+id+'" '+(value?'checked':'')+(blocked?' disabled':'')+'>'+label+'</label>';
+ const choices=Object.fromEntries(Object.entries(launchChoices()).map(([k,v])=>[k,v+(f[k]?' ✓':'')]));
+ openForm('hub',tr('Игры и подключение','Games and connection'),'<div class="spPrefs">'+
+ ck('detect',tr('Находить игры и порты на этом ПК','Detect games and ports on this PC'),o.Detect)+
+ ck('shareGame',tr('Автоматически показывать игры в игровых и универсальных комнатах','Automatically share detected games in gaming and universal rooms'),o.Share)+
+ '<div class="dual">'+ck('mc','Minecraft Java',!o.SkipMC)+ck('terr','Terraria',!o.SkipTerraria)+'</div>'+
+ pick('launcher',tr('Лаунчер Minecraft · ✓ найден','Minecraft launcher · ✓ detected'),choices,o.Launcher)+
+ '<div id="launchFields"></div><div class="spBreak"></div>'+
+ ck('retry',tr('Автопереподключение','Automatic reconnect'),!o.NoRetry,!!data.Active)+(data.Active?'<small>'+tr('Для изменения отключитесь от комнаты.','Disconnect to change this setting.')+'</small>':'')+
+ ck('newGame',tr('Сообщать о новых играх','Notify me about new sessions'),!o.NoNew)+
+ ck('drop',tr('Сообщать о разрыве связи','Notify me about disconnections'),!o.NoDrop)+control('resetHub',tr('Сбросить игровой профиль','Reset game profile'),'','link')+'</div>',tr('Сохранить','Save'));
+ function adjust(){
+  const k=$('launcher').value,cli=['multi','poly','prism','legacy','tl'].includes(k),profile=['multi','poly','prism','sjmc'].includes(k);
+  $('launchFields').innerHTML=(cli?optional('exe',tr('Путь к лаунчеру (.exe)','Launcher path (.exe)'),f[k]||'C:\\…',o.Launcher===k?o.Path:'',512):'')+
+  (profile?optional('instance',tr('ID установленной сборки','Installed instance ID'),'Vanilla',o.Launcher===k?o.Instance:''):'')+
+  (k&&k!=='tl'?optional('mcVer',tr('Версия Minecraft для сравнения','Minecraft version to compare'),'1.21.1',o.Version,40):'')+
+  (k?'<div class="callout">'+(k==='tl'?tr('Откроется TLauncher. Адрес скопируется для прямого подключения в игре.','TLauncher opens and the address is copied for Direct Connection.'):k==='legacy'?tr('Укажите версию. Передача адреса через Legacy 159+ экспериментальная.','Enter a version. Passing addresses via Legacy 159+ is experimental.'):tr('Выберите установленный профиль заранее. При первом запуске лаунчер может запросить подтверждение.','Set up your instance first. The launcher may prompt on first use.'))+'</div>':'');
+ }
+ $('launcher').onchange=adjust;adjust();
+ const sync=()=>{$('shareGame').disabled=!$('detect').checked;if(!$('detect').checked)$('shareGame').checked=false};
+ $('detect').onchange=sync;sync()
+}
+
+function chart(s){
+ const vals=s?.History||[];
+ if(!vals.length)return '';
+ const high=Math.max(10,...vals);
+ const pts=vals.map((n,i)=>[i*230/Math.max(1,vals.length-1),40-36*n/high].join(',')).join(' ');
+ return '<svg class="spGraph" viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="#b9f66b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+}
+function diagBody(){
+ const l=data.Live,h=data.Hub,peers=l.Peers||[];
+ const names={ok:tr('В порядке','OK'),error:tr('Ошибка','Error'),checking:tr('Проверяем…','Checking…'),idle:tr('Нет сеанса','No session'),unknown:tr('Нет ответа','No response'),dns:'DNS',timeout:tr('Тайм-аут','Timeout'),failed:tr('Нет связи','Failed'),reachable:'TCP ✓',blocked:tr('Недоступно','Unavailable'),interface:tr('Нет адаптера','No adapter'),detect:tr('Ошибка портов','Port error')};
+ const test=(label,key,detail='',action='')=>'<div class="spTest"><span>'+esc(label)+'</span><b class="'+(['ok','reachable'].includes(key)?'fast':['idle','checking'].includes(key)?'':'slow')+'">'+esc(names[key]||'—')+(detail?' · '+esc(detail):'')+'</b>'+(!['ok','reachable','idle','checking'].includes(key)&&action?'<small>'+action+'</small>':'')+'</div>';
+ const adapter=tr('Переподключитесь и проверьте запрос прав Windows.','Reconnect and check the Windows permission prompt.');
+ const conflict=h.Conflict||l.Conflict;
+ return test(tr('Интернет · GitHub','Internet · GitHub'),h.Internet,'',tr('Проверьте интернет и доступ к GitHub.','Check your connection and access to GitHub.'))+
+ test('EasyTier',h.Module,'',tr('Переустановите сетевой модуль через установщик.','Run Setup to restore the network module.'))+
+ test(tr('Адаптер','Adapter'),h.Adapter,'',adapter)+
+ test(tr('Виртуальный IP','Virtual IP'),conflict?'error':l.IP?'ok':data.Active?'unknown':'idle',conflict?tr('Конфликт','Conflict'):l.IP,adapter)+
+ test(tr('Обмен карточками','Card discovery'),h.Feed||'idle','',tr('Проверьте адаптер и разрешение UDP 42916 для SquadPort.','Check the adapter and UDP 42916 permissions for SquadPort.'))+
+ (data.Checks||[]).map((a,i)=>test(tr('Узел ','Node ')+(i+1),a.Status,a.Millis?a.Millis+tr(' мс',' ms'):'',tr('Проверьте адрес узла или включите «Авто».','Check the node address or select Auto.'))).join('')+
+ '<p>'+tr('Сеанс','Session')+' · '+esc(phases()[l.Phase])+' · '+tr('Участники','Members')+' '+peers.length+'</p>'+
+ '<small>'+tr('Доступность TCP не гарантирует подключение к комнате.','A TCP response does not guarantee room connectivity.')+'</small>'+
+ peers.map(p=>'<div class="spTest"><span>'+labelFor(p.IP,p.Name)+' · '+esc(p.Mode)+'</span><b>'+esc(p.Ping||'—')+tr(' мс',' ms')+'</b>'+chart(statFor(p.IP))+'</div>').join('');
+}
+function drawDiag(){if(dialog.open&&mode==='diagnose')$('diagBox').innerHTML=diagBody()}
+async function diagnose(){
+ await call('diagnose');
+ openForm('diagnose',tr('Диагностика сети','Network diagnostics'),'<div id="diagBox"></div><div class="actions">'+control('diagnose',tr('Повторить','Retry'),'','btn')+control('report',tr('Копировать отчёт','Copy report'),'','btn')+((data.Active||data.ErrorRoom)?control('reconnect',tr('Переподключиться','Reconnect'),'','btn'):'')+'</div>');drawDiag()
+}
+async function submitSp(){
+ const val=id=>$(id)?.value.trim()||'',yes=id=>$(id).checked;
+ if(mode==='nas'){
+  await call('nas',selected,JSON.stringify({Title:val('field'),Host:val('nashost'),Share:val('nasshare')}));viewTab='all';last='';paint()
+ }else if(mode==='publish'){
+  if(!/^[1-9][0-9]{0,4}$/.test(val('port'))||Number(val('port'))>65535)throw Error(tr('Введите порт от 1 до 65535.','Enter a port between 1 and 65535.'));
+  await call('publish',selected,JSON.stringify({Title:val('field'),Port:Number(val('port')),Version:val('gamever'),Share:val('share'),Kind:val('service')}));viewTab='all';last='';paint()
+ }else if(mode==='hub'){
+  const k=val('launcher');
+  if(['multi','poly','prism'].includes(k)&&!val('instance'))throw Error(tr('Введите ID сборки.','Enter the instance ID.'));
+  if(k==='legacy'&&!val('mcVer'))throw Error(tr('Укажите версию Minecraft.','Enter a Minecraft version.'));
+  if($('exe')&&!val('exe')&&!data.Hub.Found?.[k])throw Error(tr('Укажите путь к файлу .exe.','Enter the .exe file path.'));
+  await call('hub','',JSON.stringify({Detect:yes('detect'),Share:yes('shareGame'),SkipMC:!yes('mc'),SkipTerraria:!yes('terr'),NoRetry:!yes('retry'),NoNew:!yes('newGame'),NoDrop:!yes('drop'),Launcher:k,Path:val('exe'),Instance:val('instance'),Version:val('mcVer')}));
+ }else if(mode==='device')await call('identity',peerKey,JSON.stringify({Alias:val('field'),Star:yes('star')}));
+ else if(mode==='kind')await call('mode',selected,val('kind'));
+ else if(mode==='use')await call('use',activeCard.ID,endpoint(activeCard));
+ else return false;
+ close();return true
+}
+async function actSp(a,b){
+ const id=b.dataset.id;
+ if(a==='spTab'){viewTab=id;last='';paint()}
+ else if(a==='resetHub') {for(const k of ['detect','shareGame'])$(k).checked=false;for(const k of ['mc','terr'])$(k).checked=true;$('detect').onchange();$('launcher').value='';$('launcher').onchange()}
+ else if(a==='device'){
+  peerKey=id;const d=data.Hub.Identities?.[id]||{};
+  openForm('device',tr('Устройство','Device'),optional('field',tr('Локальное имя','Local device name'),tr('Например, Офис','Example, Office'),d.Alias,32)+'<label class="spCheck"><input id="star" type="checkbox" '+(d.Star?'checked':'')+'>'+tr('Избранное устройство','Favorite device')+'</label><p>'+tr('Это имя видно только вам.','Only you see this name.')+'</p>',tr('Сохранить','Save'))
+ }else if(a==='kind')openForm('kind',tr('Тип комнаты','Room type'),modeField(roomMode())+'<p>'+tr('Тип изменится у вас и в новых приглашениях. Он определяет видимые карточки и не ограничивает сетевой доступ.','Applies locally and to new invites. The type filters cards and does not restrict network access.')+'</p>',tr('Сохранить','Save'));
+ else if(a==='nas')openForm('nas',tr('Сетевая папка NAS','NAS network folder'),input(tr('Название','Name'),'NAS')+input(tr('Частный IPv4','Private IPv4'),'192.168.1.25','','nashost',15)+input(tr('Сетевое имя папки','Share name'),'Projects','','nasshare',48)+'<div class="callout">'+tr('Личная закладка. Папка должна быть доступна этому ПК. Участники не получат её адрес.','Local bookmark. Your computer needs access to this folder. Its address stays on this device.')+'</div>',tr('Сохранить','Save'));
+ else if(a==='forgetNAS')await call('forgetNAS',id);
+ else if(a==='hub')hubSettings();
+ else if(a==='diagnose')await diagnose();
+ else if(a==='report'){const r=await call('report');await copyText(r.Report)}
+ else if(a==='reconnect'){const room=data.Active||data.ErrorRoom;await call('stop');close();await call('connect',room)}
+ else if(a==='publish'||a==='found')addPanel(a==='found'?data.Hub.Detected[Number(id)]:null);
+ else if(a==='favorite'||a==='unpublish')await call(a,id);
+ else if(a==='copyip2')await copyText(id);
+ else if(a==='use'){
+  const x=data.Hub.Cards.find(c=>c.ID===id);if(!x)return true;
+  const o=data.Hub.Options;
+  if(x.Kind==='minecraft'){
+   if(o.Launcher==='tl')await copyText(endpoint(x));
+   if(!x.Version||!o.Version||x.Version===o.Version){
+    await call('use',x.ID,endpoint(x));toast(o.Launcher==='tl'?tr('Адрес скопирован. Вставьте его в игре.','Address copied. Paste it in the game.'):tr('Запрос передан лаунчеру.','Request sent to the launcher.'));return true
+   }
+  }
+  activeCard=x;
+  openForm('use',x.Kind==='minecraft'?tr('Версии отличаются','Versions differ'):tr('Открыть ресурс?','Open resource?'),'<h3>'+esc(x.Title)+'</h3><div class="spEndpoint">'+esc(targetFor(x))+'</div><p>'+(x.Kind==='minecraft'?esc(o.Version)+' → '+esc(x.Version):tr('Открывайте только ресурсы доверенных участников. Проверьте адрес. Windows может использовать сохранённые данные входа.','Only open resources from trusted members. Check the address. Windows may use stored credentials.'))+'</p>',tr('Продолжить','Continue'))
+ }else return false;
+ return true
+}
+
+
 let pollTimer;
 function schedulePoll(ms){clearTimeout(pollTimer);pollTimer=setTimeout(poll,ms)}
-async function poll(){await refresh();schedulePoll(data&&transferring(data.Updates)?120:1100)}
+async function poll(){await refresh();schedulePoll(data&&transferring(data.Updates)?120:document.hidden?3900:1100)}
 poll();
 })();
 </script></body></html>

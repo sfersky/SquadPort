@@ -4,7 +4,7 @@ Unicode true
 !include "WinVer.nsh"
 !define REGAPP "Software\Microsoft\Windows\CurrentVersion\Uninstall\SquadPort"
 !ifndef RELEASE
-!define RELEASE "0.1.0.5"
+!define RELEASE "0.1.1.0"
 !endif
 !define ARCHIVE "easytier-windows-x86_64-v2.7.2.zip"
 Name "SquadPort"
@@ -16,7 +16,7 @@ SetCompressor /SOLID lzma
 CRCCheck force
 ShowInstDetails show
 ShowUninstDetails show
-BrandingText "SquadPort  •  ${RELEASE}  /  x64"
+BrandingText "SquadPort  •  0.1.1 RC1  /  x64"
 VIProductVersion "${RELEASE}"
 VIAddVersionKey /LANG=1049 "ProductName" "SquadPort"
 VIAddVersionKey /LANG=1049 "ProductVersion" "${RELEASE}"
@@ -50,8 +50,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "SquadPort"
 
 LangString SPWelcome ${LANG_ENGLISH} "Install SquadPort"
 LangString SPWelcome ${LANG_RUSSIAN} "Установка SquadPort"
-LangString SPIntro ${LANG_ENGLISH} "Play with friends on one virtual network.$\r$\n$\r$\nSetup keeps your rooms and checks EasyTier 2.7.2. It downloads missing components from GitHub if needed (about 41 MB). WebView2 is required.$\r$\n$\r$\nConnecting to a room creates a network adapter and requires administrator permission. Auto mode uses two third-party EasyTier community nodes."
-LangString SPIntro ${LANG_RUSSIAN} "Играйте с друзьями в одной виртуальной сети.$\r$\n$\r$\nМастер сохранит ваши комнаты и проверит файлы EasyTier 2.7.2. При необходимости он загрузит архив с GitHub (около 41 МБ). Требуется WebView2.$\r$\n$\r$\nПодключение к комнате создаёт сетевой адаптер и требует прав администратора. В режиме «Авто» используются два сторонних узла сообщества EasyTier."
+LangString SPIntro ${LANG_ENGLISH} "Connect for gaming and work. This is a preview release.$\r$\n$\r$\nSetup keeps your rooms and checks EasyTier 2.7.2. It downloads missing components from GitHub if needed (about 41 MB). WebView2 is required.$\r$\n$\r$\nConnecting to a room creates a network adapter and requires administrator permission. Auto mode uses two third-party EasyTier community nodes."
+LangString SPIntro ${LANG_RUSSIAN} "Общая сеть для игр и работы. Это тестовая версия.$\r$\n$\r$\nМастер сохранит ваши комнаты и проверит файлы EasyTier 2.7.2. При необходимости он загрузит архив с GitHub (около 41 МБ). Требуется WebView2.$\r$\n$\r$\nПодключение к комнате создаёт сетевой адаптер и требует прав администратора. В режиме «Авто» используются два сторонних узла сообщества EasyTier."
 LangString SPShortcuts ${LANG_ENGLISH} "Choose whether to add a desktop shortcut. Setup will also create a Start menu shortcut."
 LangString SPShortcuts ${LANG_RUSSIAN} "Выберите, нужен ли ярлык на рабочем столе. Ярлык в меню «Пуск» будет создан автоматически."
 LangString SPFinished ${LANG_ENGLISH} "SquadPort is installed"
@@ -171,7 +171,7 @@ Section "$(SPCore)" Core
   IfErrors filefailed
   CreateShortcut "$SMPROGRAMS\SquadPort.lnk" "$INSTDIR\SquadPort.exe"
   WriteRegStr HKLM "${REGAPP}" "DisplayName" "SquadPort"
-  WriteRegStr HKLM "${REGAPP}" "DisplayVersion" "${RELEASE}"
+  WriteRegStr HKLM "${REGAPP}" "DisplayVersion" "0.1.1 RC1"
   WriteRegStr HKLM "${REGAPP}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${REGAPP}" "DisplayIcon" "$INSTDIR\SquadPort.exe,0"
   WriteRegStr HKLM "${REGAPP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

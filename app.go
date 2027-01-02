@@ -9,10 +9,12 @@ import (
 	"errors"
 	"fmt"
 	"hash/crc32"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +26,12 @@ const prefix = "SP1-"
 
 type room struct{ Name, Key string }
 type prefs struct {
+	Storage            map[string][]card
+	Options            hubPrefs
+	Modes              map[string]string
+	DeviceIDs          map[string]string
+	Identities         map[string]identity
+	Favorites          map[string]bool
 	Language           string
 	NoMotion, Previews bool
 	Channel            string
@@ -37,11 +45,15 @@ type request struct{ Op, Value, Other string }
 type session struct{ Key, Nick, Node string }
 type peer struct{ IP, Name, Mode, Ping, Loss string }
 type state struct {
+	Attempt            int
+	Stale, Conflict    bool
 	Phase, IP, Problem string
 	Peers              []peer
 }
 type tile struct{ ID, Name string }
 type view struct {
+	Hub                                dashboardView
+	Report                             string
 	Desktop                            desktopView
 	Updates                            updateView
 	ErrorRoom                          string
@@ -53,10 +65,14 @@ type view struct {
 	Live                               state
 }
 type client struct {
-	os      desktop
-	members membership
-	serial  int
-	notice  string
+	hub       hub
+	hooks     appHooks
+	launchers map[string]string
+	diagID    uint64
+	os        desktop
+	members   membership
+	serial    int
+	notice    string
 	sync.Mutex
 	up        updateState
 	errorRoom string
@@ -172,6 +188,8 @@ func (c *client) find(id string) (int, room) {
 }
 func (c *client) disconnect() {
 	c.epoch++
+	c.diagID++
+	c.hub = hub{}
 	if c.stop != nil {
 		c.stop()
 		c.stop = nil
@@ -183,7 +201,7 @@ func (c *client) disconnect() {
 	c.live = state{Phase: "off"}
 }
 func (c *client) snapshot() view {
-	v := view{Desktop: c.desktopView(), Updates: c.up.status, ErrorRoom: c.errorRoom, Active: c.active, Nick: c.data.Nick, Node: c.data.Node, Rooms: []tile{}, Live: c.live, AutoNodes: targets(defaultNode), Checks: append([]nodeCheck(nil), c.checks...), CheckFor: c.checkFor}
+	v := view{Hub: c.hubSnapshot(), Desktop: c.desktopView(), Updates: c.up.status, ErrorRoom: c.errorRoom, Active: c.active, Nick: c.data.Nick, Node: c.data.Node, Rooms: []tile{}, Live: c.live, AutoNodes: targets(defaultNode), Checks: append([]nodeCheck(nil), c.checks...), CheckFor: c.checkFor}
 	for _, r := range c.data.Rooms {
 		v.Rooms = append(v.Rooms, tile{r.id(), r.Name})
 	}
@@ -218,7 +236,18 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 	p.Rooms = append([]room(nil), p.Rooms...)
 	mutate := false
 	switch q.Op {
-	case "status":
+	case "status", "report":
+	case "diagnose":
+		if !slices.ContainsFunc(c.checks, func(n nodeCheck) bool { return n.Status == "checking" }) && c.hub.Module != "checking" {
+			c.startCheck(p.Node)
+			c.diagnose()
+		}
+	case "nas", "forgetNAS", "hub", "mode", "publish", "unpublish", "use", "identity", "favorite":
+		var e error
+		mutate, e = c.updateHub(&p, q)
+		if e != nil {
+			return view{}, e
+		}
 	case "open":
 		url := linkFor(v)
 		if url == "" || c.os.open == nil || c.os.open(url) != nil {
@@ -304,17 +333,29 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 		c.startCheck(node)
 	case "create", "join":
 		var r room
+		kind := q.Other
+		if kind == "" {
+			kind = "all"
+		}
 		if q.Op == "create" {
 			if !validName(v, 32) {
 				return fail("Название — от 1 до 32 символов. Используйте буквы, цифры, пробелы, точку, дефис или _.")
 			}
 			r = room{v, gen(24)}
 		} else {
+			kind = "all"
+			if raw, meta, has := strings.Cut(v, "~"); has {
+				v = raw
+				kind = meta
+			}
 			rr, e := decodeInvite(v)
 			if e != nil {
 				return view{}, e
 			}
 			r = rr
+		}
+		if !validMode(kind) {
+			return fail("Проверьте параметры приложения.")
 		}
 		focus = r.id()
 		if i, old := c.find(focus); i >= 0 {
@@ -326,6 +367,7 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 				return fail("Сохранено 40 комнат. Сначала удалите ненужную.")
 			}
 			p.Rooms = append([]room{r}, p.Rooms...)
+			p.Modes = changed(p.Modes, focus, kind)
 			mutate = true
 		}
 	case "invite", "remove", "connect":
@@ -335,6 +377,9 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 		}
 		if q.Op == "invite" {
 			code = invitation(r)
+			if m := modeOf(p, v); m != "all" {
+				code += "~" + m
+			}
 			break
 		}
 		if q.Op == "remove" {
@@ -345,6 +390,24 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 				c.disconnect()
 			}
 			p.Rooms = append(p.Rooms[:i], p.Rooms[i+1:]...)
+			p.Storage = maps.Clone(p.Storage)
+			delete(p.Storage, v)
+			p.Modes = maps.Clone(p.Modes)
+			delete(p.Modes, v)
+			p.DeviceIDs = maps.Clone(p.DeviceIDs)
+			delete(p.DeviceIDs, v)
+			p.Identities = maps.Clone(p.Identities)
+			p.Favorites = maps.Clone(p.Favorites)
+			for k := range p.Identities {
+				if strings.HasPrefix(k, v+".") {
+					delete(p.Identities, k)
+				}
+			}
+			for k := range p.Favorites {
+				if strings.HasPrefix(k, v+".") {
+					delete(p.Favorites, k)
+				}
+			}
 			mutate = true
 			break
 		}
@@ -358,6 +421,14 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 		if !validSession(s) {
 			return fail("Проверьте имя и узел в настройках.")
 		}
+		if p.DeviceIDs[v] == "" {
+			p.DeviceIDs = changed(p.DeviceIDs, v, gen(10))
+			if c.save(p) != nil {
+				return fail("Профиль не сохранён. Проверьте доступ к папке приложения.")
+			}
+		}
+		c.diagID++
+		c.hub = hub{remotes: map[string]remote{}}
 		c.epoch++
 		epoch := c.epoch
 		cancel := make(chan struct{})
@@ -367,13 +438,24 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 		c.active = v
 		c.errorRoom = ""
 		c.live = state{Phase: "starting"}
+		if c.hooks.detect != nil {
+			go c.exchange(s, epoch, cancel)
+		}
 		go c.run(s, func(st state) {
 			c.Lock()
 			defer c.Unlock()
 			if c.epoch == epoch {
+				c.track(st)
 				c.live = st
-				c.observe(st)
+				if !st.Stale {
+					c.observe(st)
+				}
 				if st.Phase == "error" {
+					if c.stop != nil {
+						c.stop()
+					}
+					c.diagID++
+					c.hub = hub{}
 					c.errorRoom = v
 					c.active = ""
 					c.stop = nil
@@ -418,6 +500,9 @@ func (c *client) action(q request) (resultView view, resultErr error) {
 		c.switchChannel()
 	}
 	result := c.snapshot()
+	if q.Op == "report" {
+		result.Report = c.report()
+	}
 	result.Selected = focus
 	result.Code = code
 	return result, nil

@@ -1,13 +1,12 @@
 <h1 align="center">SquadPort</h1>
 
 <p align="center">
-  <strong>Играйте с друзьями по локальной сети, даже если вы в разных городах.</strong><br>
-  Бесплатно · Windows 10 и 11 x64 · Бета-версия
+  <strong>Общая сеть для игр и совместной работы</strong><br>
+  Бесплатно · Windows 10 и 11 x64 · 0.1.1 RC1 (Pre-release)
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/github/v/release/sfersky/SquadPort?label=Version&color=green" alt="Version">
-  <img src="https://img.shields.io/github/downloads/sfersky/SquadPort/SquadPort-Setup-0.1.0.2-x64.exe?displayAssetName=false&label=Downloads&color=blue" alt="Downloads">
   <img src="https://img.shields.io/badge/Platform-Windows-0078D4" alt="Windows">
 </p>
 
@@ -16,31 +15,46 @@
     <img src="https://img.shields.io/badge/Скачать-Windows%20x64-B4FA6B?style=for-the-badge&labelColor=242B34" alt="Скачать SquadPort">
   </a>
   &nbsp;
-  <a href="https://donatty.com/squardport">
+  <a href="https://donatty.com/squadport">
     <img src="https://img.shields.io/badge/♥%20Поддержать%20проект-Donatty-FFBA80?style=for-the-badge&labelColor=242B34" alt="Поддержать проект">
   </a>
 </p>
 
 ---
 
-## О проекте
+## SquadPort 0.1.1 RC1 · Connect Update
 
-**SquadPort** — бесплатное приложение для создания виртуальной локальной сети и совместной игры с друзьями через интернет.
+**SquadPort** объединяет компьютеры в виртуальную локальную сеть через интернет. Выбирайте игровую, рабочую или универсальную комнату. Регистрация в SquadPort не требуется.
 
-Создавайте игровые комнаты, приглашайте друзей и подключайтесь к игровым серверам независимо от расстояния между вами.
+**[Тестовый выпуск 0.1.1 RC1](https://github.com/sfersky/SquadPort/releases/tag/v0.1.1-rc.1)** · [Стабильный выпуск](https://github.com/sfersky/SquadPort/releases/latest) · [Руководство](README.txt) · [Сборка](BUILD.md)
 
-## ✨ Возможности
+Для ручной установки RC1 закройте клиент и запустите `SquadPort-Setup-0.1.1.0-x64.exe`. В нумерации Windows последний ноль нужен для формата версии. В приложении отображается **0.1.1 RC1**. Установщик пока без подписи Windows Authenticode. Встроенное обновление появится, когда в выпуске будет подписанный издателем файл `SquadPort-update.json`. Получение тестовых выпусков включается в параметрах по желанию.
 
-- Создание игровых комнат.
-- Подключение по уникальному коду приглашения.
-- Отображение участников в реальном времени.
-- Отображение IP-адресов и пинга.
-- Автоматический выбор сетевых узлов.
-- Встроенная диагностика соединения.
-- Автоматическая проверка обновлений.
-- Выборочная загрузка изменённых файлов.
-- Русскоязычный интерфейс.
-- Отсутствие обязательной регистрации.
+### Для игр
+
+- На компьютере организатора откройте мир для локальной игры. В комнате нажмите **Добавить** и укажите порт TCP. Автоопределение Minecraft Java и Terraria включается отдельно в параметрах игр. Если открыто несколько портов, выберите нужный вручную.
+- Публикация игровой активности по умолчанию выключена. В рабочих комнатах игры скрыты.
+- **Quick Join** экспериментально передаёт адрес сервера Minecraft лаунчеру. Настройте версию и профиль заранее. Реальный вход зависит от лаунчера, сборки и модов. Для TLauncher доступен запуск с копированием. Для Terraria и остальных игр скопируйте адрес.
+- В RC1 предусмотрены варианты для Prism Launcher, MultiMC, PolyMC, Lunar Client, SJMC Launcher и Legacy Launcher 159+. Проверка с установленными клиентами на двух ПК ещё нужна.
+
+### Для работы
+
+- Добавляйте работающие RDP, SMB, HTTP, HTTPS и другие сервисы TCP. Папка должна быть уже открыта для совместного доступа в Windows. Можно добавить личную закладку NAS, если этот компьютер уже имеет доступ к хранилищу.
+- Перед открытием сверяйте адрес и участника. Права Windows и правила брандмауэра не меняются. Сквозной доступ ко всей сети офиса автоматически не предоставляется.
+- Дайте устройствам локальные имена и отметьте избранные компьютеры и ресурсы.
+
+### Подключение
+
+- Диагностика узлов, модуля и адаптера. Отчёт без кодов приглашений, имён участников и адресов.
+- Графики задержки, потери, маршрут и статистика трафика адаптера. Отдельные таймеры получения IP и поиска узла. До пяти повторных попыток при временном сбое.
+- Обмен карточками требует RC1 на обоих ПК и доступности UDP 42916 внутри комнаты. Сеть и ручное подключение могут работать независимо от карточек.
+- Русский и английский интерфейсы, трей, автозапуск по выбору и проверка обновлений без аккаунта GitHub.
+
+> Приглашайте только знакомых людей. Код даёт доступ к сети. Тип комнаты управляет видимостью карточек. Уже доступные по сети службы защищайте правами доступа и правилами Windows. При утечке кода создайте новую комнату.
+
+### English
+
+SquadPort connects Windows PCs for LAN gaming and collaborative work. [Download the preview](https://github.com/sfersky/SquadPort/releases/tag/v0.1.1-rc.1) or [get the stable build](https://github.com/sfersky/SquadPort/releases/latest). Preview updates are optional and require a signed release manifest. Both peers need RC1 for session cards. Share game sessions, existing folders, Remote Desktop and web services with trusted participants only. Quick Join support is experimental. See the [English quick start](README.txt) and [testing checklist](TESTING.md).
 
 ## 📥 Установка
 
@@ -55,9 +69,9 @@
 ### Создание комнаты
 
 1. Запустите SquadPort.
-2. Укажите своё игровое имя в профиле.
+2. Укажите своё имя в профиле.
 3. Нажмите «Создать комнату».
-4. Введите название комнаты.
+4. Введите название и выберите тип комнаты.
 5. Нажмите «Пригласить» и отправьте код друзьям.
 
 ### Подключение к комнате
@@ -66,7 +80,7 @@
 2. Вставьте полученный код приглашения.
 3. Нажмите «Подключиться».
 4. Дождитесь появления виртуальных IP-адресов участников.
-5. Запустите игру и подключитесь к серверу по IP-адресу и порту.
+5. Выберите карточку игры или рабочего ресурса. Можно скопировать IP и порт.
 
 > Во время игры оставляйте SquadPort открытым. Код приглашения передавайте только тем, кому доверяете.
 
@@ -105,7 +119,7 @@ SquadPort оснащён встроенной системой проверки 
 
 ### Нужно ли создавать аккаунт?
 
-Нет. Для начала работы достаточно установить приложение и указать игровое имя.
+Нет. Для начала работы достаточно установить приложение и указать имя.
 
 ### Почему я не вижу сервер друга?
 
@@ -138,7 +152,7 @@ SquadPort — бесплатный проект, который развивае
 Любая сумма добровольна и важна для развития проекта.
 
 <p align="center">
-  <a href="https://donatty.com/squardport">
+  <a href="https://donatty.com/squadport">
     <img src="https://img.shields.io/badge/♥%20Поддержать%20SquadPort-Donatty-FFBA80?style=for-the-badge&labelColor=242B34" alt="Поддержать SquadPort">
   </a>
 </p>
@@ -156,13 +170,13 @@ SquadPort — бесплатный проект, который развивае
 
 <p align="center">
   <strong>SquadPort</strong><br>
-  Объединяем игроков независимо от расстояния.<br><br>
+  Играйте и работайте вместе.<br><br>
   <a href="https://github.com/sfersky/SquadPort/releases/latest">Скачать</a> •
   <a href="https://github.com/sfersky/SquadPort/releases">Обновления</a> •
   <a href="https://github.com/sfersky/SquadPort/issues">Поддержка</a> •
-  <a href="https://donatty.com/squardport">Донат</a>
+  <a href="https://donatty.com/squadport">Донат</a>
 </p>
 
 <p align="center">
-  © 2026 SquadPort
+  © 2026–2027 SquadPort
 </p>

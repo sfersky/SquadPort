@@ -158,8 +158,13 @@ func main() {
 	}
 	dark := int32(1)
 	windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute").Call(uintptr(hwnd), 20, uintptr(unsafe.Pointer(&dark)), 4)
+	app.launchers = findLaunchers()
+	app.hooks = windowsHooks(dir, hwnd)
 	app.run = func(s session, send func(state), cancel <-chan struct{}) {
-		connectWorker(hwnd, exe, dir, s, send, cancel)
+		app.Lock()
+		retry := !app.data.Options.NoRetry
+		app.Unlock()
+		connectWorker(hwnd, exe, dir, s, send, cancel, retry)
 	}
 	app.up.launch = func(s update.Source, digest string) error {
 		return app.downloadUpdate(s, digest, func(b update.Bundle) {

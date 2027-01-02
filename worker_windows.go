@@ -44,7 +44,7 @@ func sameProgram(c net.Conn, exe string, server bool) bool {
 	n := uint32(len(buf))
 	return windows.QueryFullProcessImageName(p, 0, &buf[0], &n) == nil && strings.EqualFold(windows.UTF16ToString(buf[:n]), exe)
 }
-func connectWorker(hwnd windows.Handle, exe, dir string, s session, send func(state), cancel <-chan struct{}) {
+func connectWorker(hwnd windows.Handle, exe, dir string, s session, send func(state), cancel <-chan struct{}, retry bool) {
 	token := gen(20)
 	u, e := windows.GetCurrentProcessToken().GetTokenUser()
 	if e != nil {
@@ -97,7 +97,7 @@ func connectWorker(hwnd windows.Handle, exe, dir string, s session, send func(st
 		case <-done:
 		}
 	}()
-	if json.NewEncoder(c).Encode(s) != nil {
+	if json.NewEncoder(c).Encode(networkJob{s, retry}) != nil {
 		send(bad("Не удалось передать параметры сети."))
 		return
 	}
@@ -128,10 +128,11 @@ func worker(token, exe string) {
 		return
 	}
 	c.SetReadDeadline(time.Now().Add(8 * time.Second))
-	var s session
-	if json.NewDecoder(io.LimitReader(c, 2048)).Decode(&s) != nil || !validSession(s) {
+	var jobInfo networkJob
+	if json.NewDecoder(io.LimitReader(c, 2048)).Decode(&jobInfo) != nil || !validSession(jobInfo.Session) {
 		return
 	}
+	s := jobInfo.Session
 	c.SetReadDeadline(time.Time{})
 	enc := json.NewEncoder(c)
 	out := func(v state) error { c.SetWriteDeadline(time.Now().Add(4 * time.Second)); return enc.Encode(v) }
@@ -156,13 +157,6 @@ func worker(token, exe string) {
 		out(bad("Windows не разрешила запуск отдельного сеанса."))
 		return
 	}
-	listen, e := net.Listen("tcp4", "127.0.0.1:0")
-	if e != nil {
-		out(bad("Нет свободного локального порта."))
-		return
-	}
-	rpc := listen.Addr().String()
-	listen.Close()
 	env := []string{}
 	for _, item := range os.Environ() {
 		if !strings.HasPrefix(strings.ToUpper(item), "ET_") {
@@ -174,26 +168,64 @@ func worker(token, exe string) {
 		cmd.Env = env
 		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
 	}
-	core := exec.CommandContext(ctx, filepath.Join(root, "easytier-core.exe"), s.arguments(rpc)...)
+	attempt := 0
+	for ctx.Err() == nil {
+		started := time.Now()
+		reason := runNetwork(ctx, root, s, out, prepare, attempt)
+		if reason == "" || ctx.Err() != nil {
+			return
+		}
+		if time.Since(started) > 2*time.Minute {
+			attempt = 0
+		}
+		if !jobInfo.Retry || attempt >= 5 {
+			out(bad(reason))
+			return
+		}
+		attempt++
+		for i := 0; i < min(12, 2*attempt); i++ {
+			if i%4 == 0 && out(state{Phase: "retry", Attempt: attempt, Problem: reason}) != nil {
+				return
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Second):
+			}
+		}
+	}
+}
+func runNetwork(parent context.Context, root string, s session, out func(state) error, prepare func(*exec.Cmd), attempt int) string {
+	ctx, cancel := context.WithCancel(parent)
+	defer cancel()
+	listen, e := net.Listen("tcp4", "127.0.0.1:0")
+	if e != nil {
+		return "Нет свободного локального порта."
+	}
+	rpc := listen.Addr().String()
+	listen.Close()
+	nodes := targets(s.Node)
+	if attempt%2 == 1 && len(nodes) > 1 {
+		nodes[0], nodes[1] = nodes[1], nodes[0]
+	}
+	core := exec.CommandContext(ctx, filepath.Join(root, "easytier-core.exe"), s.argumentsFor(rpc, nodes)...)
 	prepare(core)
-	core.Env = append(env, "ET_NETWORK_SECRET="+s.Key[16:])
+	core.Env = append(core.Env, "ET_NETWORK_SECRET="+s.Key[16:])
 	if e = core.Start(); e != nil {
-		out(bad("Не удалось запустить EasyTier. Повторите установку и проверьте разрешения Windows."))
-		return
+		return "Не удалось запустить EasyTier. Повторите установку и проверьте разрешения Windows."
 	}
 	exited := make(chan struct{})
 	go func() { core.Wait(); close(exited) }()
+	defer func() { cancel(); <-exited }()
 	tick := time.NewTicker(2200 * time.Millisecond)
 	defer tick.Stop()
-	began := time.Now()
-	last := began
+	guard := watchdog{last: time.Now()}
 	for {
 		select {
 		case <-ctx.Done():
-			return
+			return ""
 		case <-exited:
-			out(bad("Сетевой процесс остановился. Проверьте наличие адаптера Wintun и закройте другие сеансы."))
-			return
+			return "Сетевой процесс остановился. Проверьте наличие адаптера Wintun и закройте другие сеансы."
 		case <-tick.C:
 			call, finish := context.WithTimeout(ctx, 3500*time.Millisecond)
 			cli := exec.CommandContext(call, filepath.Join(root, "easytier-cli.exe"), "-p", rpc, "-o", "json", "peer")
@@ -201,30 +233,17 @@ func worker(token, exe string) {
 			raw, err := cli.Output()
 			finish()
 			st, decErr := parsePeers(raw, s.subnet())
-			if err != nil || decErr != nil {
-				if time.Since(last) > 18*time.Second {
-					out(bad("EasyTier не отвечает. Отключитесь и попробуйте ещё раз."))
-					return
-				}
-				if out(state{Phase: "starting"}) != nil {
-					return
-				}
-				continue
-			}
-			last = time.Now()
 			if st.IP != "" && !hasIP(st.IP) {
 				st.IP = ""
 				st.Phase = "address"
 			}
-			if st.IP == "" && time.Since(began) > 48*time.Second {
-				out(bad("Не получен виртуальный IP. Проверьте, разрешила ли Windows установку адаптера."))
-				return
+			st, reason := guard.step(time.Now(), st, err == nil && decErr == nil)
+			if reason != "" {
+				return reason
 			}
-			if st.Phase == "waiting" && time.Since(began) > 18*time.Second {
-				st.Problem = "IP получен, но EasyTier пока не видит узел. Откройте «Профиль и сеть» и нажмите «Проверить связь»."
-			}
+			st.Attempt = attempt
 			if out(st) != nil {
-				return
+				return ""
 			}
 		}
 	}

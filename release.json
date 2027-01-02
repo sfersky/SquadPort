@@ -1,15 +1,20 @@
 {
-  "Version": "0.1.0.5",
-  "Notes": [
-    "Добавлен английский язык. В параметрах можно выбрать русский, английский или язык Windows без перезапуска.",
-    "Добавлен переключатель «Получать тестовые версии». Сборки Beta и RC предлагаются только по желанию. Установка требует подтверждения.",
-    "Меню и стрелка теперь двигаются плавно. Добавлены анимации при переходах, открытии окон и появлении уведомлений. Их можно отключить.",
-    "Улучшено отображение интерфейса в окне и на большом экране. Исправлено поведение уведомлений об обновлениях при смене настроек."
-  ],
-  "NotesEN": [
-    "Choose English, Russian or the Windows language in Settings. Changes take effect immediately.",
-    "Opt in to beta and release candidate builds in Settings. Installation still requires your approval.",
-    "Smooth sidebar and arrow transitions, page changes, dialogs and notifications. You can turn animations off.",
-    "Improved windowed and maximized layouts. Fixed update notifications when preferences change."
-  ]
+ "Version":"0.1.1.0",
+ "Preview":"rc.1",
+ "Notes":[
+  "Тестовый выпуск для Windows 10 и 11 x64. Выбирайте игровые, рабочие или универсальные комнаты.",
+  "Добавляйте игровые сессии, существующие общие папки, RDP и веб-сервисы. Для обмена карточками обоим участникам нужен RC1.",
+  "Поиск Minecraft Java и Terraria на этом ПК и показ активности включаются отдельно. Сложные сборки можно добавить вручную.",
+  "Экспериментальный Quick Join для Minecraft. В TLauncher адрес копируется, подключение завершается в игре.",
+  "Новая диагностика, отчёт без кода комнаты, график пинга, избранное и локальные названия устройств.",
+  "Раздельные таймеры получения IP и поиска узла, повторные попытки и сохранение списка при кратком сбое."
+ ],
+ "NotesEN":[
+  "Preview for Windows 10 and 11 x64. Choose gaming, work or universal rooms.",
+  "Share game sessions, existing network folders, RDP and web services. Both peers need RC1 for session cards.",
+  "Opt in separately to local Minecraft Java and Terraria detection and sharing. Add custom setups manually.",
+  "Experimental Minecraft Quick Join. With TLauncher, paste the copied address in the game to connect.",
+  "Network diagnostics, a report without room codes, latency charts, favorites and local device names.",
+  "Separate address and node timers, connection retries and a more stable member list during short outages."
+ ]
 }

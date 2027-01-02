@@ -16,7 +16,7 @@ go mod verify || exit /b 1
 set "REL="
 for /f "delims=" %%v in ('powershell.exe -NoProfile -Command "(Get-Content -Raw -Encoding UTF8 release.json | ConvertFrom-Json).Version"') do set "REL=%%v"
 if not defined REL exit /b 1
-go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon art/SquadPort.ico --product-version %REL% --file-version %REL% --file-description "SquadPort • Игровые комнаты" --product-name SquadPort --original-filename SquadPort.exe || exit /b 1
+go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon art/SquadPort.ico --product-version %REL% --file-version %REL% --file-description "SquadPort • Игры и работа" --product-name SquadPort --original-filename SquadPort.exe || exit /b 1
 go test ./... || exit /b 1
 go vet ./... || exit /b 1
 go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/SquadPort.exe . || exit /b 1

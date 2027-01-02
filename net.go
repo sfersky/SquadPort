@@ -73,6 +73,13 @@ func parsePeers(data []byte, subnet string) (state, error) {
 		}
 		v.Peers = append(v.Peers, peer{ip, p.Host, mode, p.Lat, p.Loss})
 	}
+	used := map[string]bool{}
+	for _, p := range v.Peers {
+		if p.IP == v.IP || used[p.IP] {
+			v.Conflict = true
+		}
+		used[p.IP] = true
+	}
 	if v.IP != "" {
 		v.Phase = "waiting"
 		if relay || len(v.Peers) > 0 {
